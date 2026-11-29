@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var PLAN_FILE="plan.json", LOCAL_KEY="vilja-philippines-2027-local-v1";
-var data=null, published=null, map=null, markerLayer=null, routeLayer=null, taskFilter="open", activityFilter="Alla", modalSave=null, toastTimer=null, activeView="overview";
+var data=null, published=null, map=null, markerLayer=null, routeLayer=null, taskFilter="open", activityFilter="Alla", modalSave=null, toastTimer=null, activeView=window.location.hash==="#bagage"?"baggage":"overview";
 var byId=function(id){return document.getElementById(id);};
 var clone=function(o){return JSON.parse(JSON.stringify(o));};
 var esc=function(x){return String(x===null||x===undefined?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -68,28 +68,6 @@ function renderStays(){
   return stayBody;
  }).join("");
 }
-function renderDomesticBaggage(){
- var host=byId("confirmedDomesticPanel");if(!host)return;
- var b=data.domesticBaggage||(published&&published.domesticBaggage);
- if(!b||!Array.isArray(b.byFlight)){host.hidden=true;return;}
- var flights=b.byFlight.map(function(bag){
-  var l=(data.legs||[]).find(function(f){return f.id===bag.id;})||{};
-  return '<article class="domestic-flight-card'+(bag.checked.perPieceKg===10?' tight-baggage':'')+'">'+
-    '<div class="domestic-flight-head"><div><strong>'+esc(bag.route)+'</strong><small>'+esc(dateLabel(bag.date))+' · '+esc(bag.carrier)+' '+esc(bag.flightNumber)+'</small></div><b>'+esc(l.time||"")+'</b></div>'+
-    '<div class="domestic-flight-bags">'+
-      '<div><span>🎒 Handbagage</span><b>'+esc(bag.cabin.pieces)+' × '+esc(bag.cabin.perPassengerKg)+' kg</b><small>'+esc(bag.cabin.dimensionsCm.join(" × "))+' cm</small></div>'+
-      '<div><span>🧳 Incheckat totalt</span><b>'+esc(bag.checked.pieces)+' × '+esc(bag.checked.perPieceKg)+' kg</b><small>'+esc(bag.checked.dimensionsCm.join(" × "))+' cm</small></div>'+
-      (bag.personal?'<div><span>👜 Personligt föremål</span><b>'+esc(bag.personal.pieces)+' × '+esc(bag.personal.perPassengerKg)+' kg</b><small>'+esc(bag.personal.dimensionsCm.join(" × "))+' cm · enligt återförsäljarens översikt</small></div>':'')+
-    '</div>'+
-    (bag.checked.perPieceKg===10?'<div class="domestic-flight-caution">Viktgräns på detta flyg: endast 10 kg per incheckad väska!</div>':'')+
-  '</article>';
- }).join("");
- host.hidden=false;
- host.innerHTML='<div class="booked-trips-heading"><span class="booked-trips-tick">✓</span><div><h3>Alla tre inrikesflyg bokade</h3><p>'+esc(b.passengers)+' resenärer · bagage enligt bokningsöversikterna</p></div></div>'+
-   '<div class="domestic-flights-list">'+flights+'</div>'+
-   '<p class="booked-trips-warning"><strong>Viktigt:</strong> På Cebu → Caticlan gäller 2 × 10 kg incheckat, men på de övriga två flygen 2 × 20 kg. Packa inte mer än 10 kg per incheckad väska under hela resan utan att först köpa till mer bagage för 17 februari. Den planerade OceanJet-färjan har normalt 10 kg per person i turistklass.</p>'+
-   '<div class="domestic-intl-note"><strong>Flygen Sverige ↔ Manila (Air China)</strong><p>I Economy är handbagagets normalgräns 5 kg (55 × 40 × 20 cm). Normalt ingår minst 1 incheckad väska à 23 kg; exakt antal beror på biljettyp och ska kontrolleras i Air China-biljetten. Reglerna är alltså inte samma som på inrikesflygen.</p><a href="https://ru.airchina.com/JP/GB/info/carry-on-baggage/" target="_blank" rel="noopener">Air Chinas handbagageregler ↗</a></div>';
-}
 function renderLegs(){
  var legs=data.legs||[];
  byId("legList").innerHTML=legs.map(function(l){
@@ -119,9 +97,12 @@ function renderDecisions(){
  }).join("") || '<p class="subtle">Inga öppna beslut just nu.</p>';
 }
 function showView(view){
- var allowed=["overview","plan","tasks","costs","details"];
+ var allowed=["overview","plan","baggage","tasks","costs","details"];
  if(allowed.indexOf(view)<0)view="overview";
  activeView=view;
+ if(view!=="baggage"&&window.location.hash==="#bagage"){
+   window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+ }
  document.body.setAttribute("data-active-view",view);
  Array.from(document.querySelectorAll("[data-view-button]")).forEach(function(b){
    var on=b.getAttribute("data-view-button")===view;
@@ -275,7 +256,7 @@ function renderActivities(){
 }
 function render(){
  if(!data)return;
- renderStats();renderStays();renderLegs();renderDomesticBaggage();renderTasks();renderDecisions();renderBudget();renderCostOverview();renderActivities();freshness();
+ renderStats();renderStays();renderLegs();renderTasks();renderDecisions();renderBudget();renderCostOverview();renderActivities();freshness();
  var preference=byId("stayPreferenceDisplay");if(preference)preference.textContent=data.stayPreference||(published&&published.stayPreference)||"Rymlig villa eller rum i markplan nära pool, strand och restauranger för alla sju.";
  if(map)drawMap();
 }
@@ -312,6 +293,10 @@ function setupMap(){
  }catch(e){byId("map").innerHTML='<div class="map-fallback">Kartan kunde inte laddas just nu. Klicka ”Öppna Google Maps”.</div>';}
 }
 function bind(){
+ window.addEventListener("hashchange",function(){
+   if(window.location.hash==="#bagage")showView("baggage");
+   else if(activeView==="baggage")showView("overview");
+ });
  document.addEventListener("click",function(e){
    var familyCost=e.target.closest("[data-family-cost]");
    if(familyCost){openCostSpec(familyCost.dataset.familyCost);return;}
@@ -329,6 +314,7 @@ function bind(){
 }
 async function init(){
  bind();
+ showView(activeView);
  try{
   // Previously each device could hold its own conflicting version. From now on
   // the published plan is the only source of truth.

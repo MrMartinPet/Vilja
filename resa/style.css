@@ -57,47 +57,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit}
 .stay-booked-row{font-size:11px;color:#425e54;line-height:1.65}
 .stay-booked-note{border-top:1px solid #cbe1d2;padding-top:8px;color:#725a36;font-size:11px;line-height:1.55}
 
-/* Confirmed domestic flights and baggage */
-.booked-trips-panel{margin:0 0 18px;padding:18px;border:1px solid #a6d6c3;border-radius:19px;background:linear-gradient(135deg,#f4fcf8,#e8f7f5);box-shadow:0 8px 30px rgba(18,109,86,.06)}
-.booked-trips-heading{display:flex;align-items:center;gap:12px}
-.booked-trips-heading h3{font-size:17px;color:#185944;line-height:1.2;margin:0 0 4px}
-.booked-trips-heading p{font-size:12px;color:#568070;margin:0}
-.booked-trips-tick{display:grid;place-items:center;background:#19825b;color:white;border-radius:50%;font-weight:900;width:38px;height:38px;flex:none}
-.booked-flight-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
-.booked-flight-row{background:#fff;border:1px solid #d9eae3;border-radius:13px;padding:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.booked-flight-row span{min-width:0;display:grid;gap:5px}
-.booked-flight-row strong{font-size:13px;color:#264b45}
-.booked-flight-row small{font-size:11px;color:#758d85}
-.booked-flight-row>b{font-size:13px;color:#177b62;white-space:nowrap}
-.booked-luggage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px}
-.booked-luggage-grid>div{display:flex;flex-wrap:wrap;gap:4px 11px;align-items:center;background:#e0f2e9;border-radius:12px;padding:12px 14px}
-.booked-luggage-grid strong{font-size:18px;color:#185b49}
-.booked-luggage-grid small{font-size:11px;line-height:1.55;color:#5b776b;flex-basis:100%}
-.luggage-emoji{font-size:19px}
-.booked-trips-warning{margin:11px 1px 0;color:#88643c;font-size:11px;line-height:1.55}
-@media(max-width:690px){.booked-flight-list{grid-template-columns:1fr}.booked-trips-panel{padding:14px}.booked-flight-row{padding:12px}.booked-luggage-grid>div{padding:11px}.booked-luggage-grid strong{font-size:16px}}
-
-/* Complete domestic flight confirmation and individual baggage allowances */
-.domestic-flights-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
-.domestic-flight-card{background:#fff;border:1px solid #d8e9e0;border-radius:13px;padding:13px;min-width:0;display:flex;flex-direction:column;gap:11px}
-.domestic-flight-card.tight-baggage{border-color:#efc895;background:linear-gradient(155deg,#fffdf9,#fff8ed)}
-.domestic-flight-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.domestic-flight-head>div{display:flex;flex-direction:column;gap:5px}
-.domestic-flight-head strong{font-size:13px;color:#1d594d}
-.domestic-flight-head small{font-size:10px;color:#698478;line-height:1.5}
-.domestic-flight-head>b{font-size:12px;color:#157b69}
-.domestic-flight-bags{display:grid;gap:7px}
-.domestic-flight-bags>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;border-top:1px solid #edf2ee;padding-top:7px;align-items:baseline}
-.domestic-flight-bags span{font-size:10px;color:#54756b}
-.domestic-flight-bags b{font-size:13px;color:#234a43}
-.domestic-flight-bags small{grid-column:1/-1;font-size:9px;color:#8aa098}
-.domestic-flight-caution{border-radius:9px;background:#fff0da;color:#7c4c11;font-size:11px;line-height:1.5;padding:9px;font-weight:750}
-.domestic-intl-note{padding:12px 14px;background:#e6f4f5;border:1px solid #c9e3e7;border-radius:12px;margin-top:13px;color:#245d60}
-.domestic-intl-note strong{font-size:12px}
-.domestic-intl-note p{font-size:11px;line-height:1.58;margin:7px 0}
-.domestic-intl-note a{font-size:11px;font-weight:800;color:#117d82;text-decoration:none}
-@media(max-width:990px){.domestic-flights-list{grid-template-columns:1fr}.domestic-flight-card{padding:13px}.domestic-flight-bags{grid-template-columns:repeat(2,minmax(0,1fr))}.domestic-flight-bags>div:nth-child(3){grid-column:1/-1}}
-@media(max-width:500px){.domestic-flight-bags{grid-template-columns:1fr}.domestic-flight-bags>div:nth-child(3){grid-column:auto}}
 
 .quotes-panel[hidden]{display:none!important}
 
@@ -117,7 +76,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit}
 .trip-tab{flex:1;white-space:nowrap;border:0;background:transparent;border-radius:12px;padding:12px 10px;color:#537477;font-size:13px;font-weight:750;min-width:max-content}
 .trip-tab.active{background:#0b6269;color:#fff;box-shadow:0 4px 12px rgba(4,77,80,.16)}
 [data-view]{display:none!important}
-body:not([data-active-view]) [data-view="overview"],body[data-active-view="overview"] [data-view="overview"],body[data-active-view="plan"] [data-view="plan"],body[data-active-view="tasks"] [data-view="tasks"],body[data-active-view="costs"] [data-view="costs"],body[data-active-view="details"] [data-view="details"]{display:block!important}
+body:not([data-active-view]) [data-view="overview"],body[data-active-view="overview"] [data-view="overview"],body[data-active-view="plan"] [data-view="plan"],body[data-active-view="baggage"] [data-view="baggage"],body[data-active-view="tasks"] [data-view="tasks"],body[data-active-view="costs"] [data-view="costs"],body[data-active-view="details"] [data-view="details"]{display:block!important}
 body[data-active-view="overview"] .hero{display:grid!important}
 body[data-active-view="overview"] .summary-strip{display:grid!important}
 body[data-active-view="overview"] .overview-grid{display:grid!important}
@@ -264,3 +223,32 @@ body[data-active-view="overview"] .quick-itinerary{margin-top:11px}
 .stay-estimated-cost{padding:10px 12px;background:#f7f8ed;border:1px solid #e3e9d2;border-radius:10px;color:#36574a;font-size:12px;line-height:1.6}
 .stay-estimated-cost strong{font-size:13px;color:#16695b}
 .stay-planned-note{font-size:11px!important;color:#745837!important;line-height:1.55!important}
+
+/* Flight baggage table */
+.baggage-tab{display:block;text-align:center;text-decoration:none}
+.baggage-detail-link{margin:0 0 16px}
+.baggage-table-card{overflow:hidden;background:#fff;border:1px solid #ccdeda;border-radius:16px}
+.flight-baggage-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:14px;line-height:1.4;color:#21494a}
+.baggage-flight-col{width:32%}
+.baggage-checked-col{width:30%}
+.flight-baggage-table th,.flight-baggage-table td{padding:13px 16px;vertical-align:top}
+.flight-baggage-table thead{background:#e1f1eb;color:#145d54}
+.flight-baggage-table thead span{font-weight:500}
+.flight-baggage-table tbody tr+tr{border-top:1px solid #dce9e4}
+.flight-baggage-table th+th,.flight-baggage-table th+td,.flight-baggage-table td+td{border-left:1px solid #dce9e4}
+.flight-baggage-table tbody tr:nth-child(even){background:#f6fbf8}
+.flight-baggage-table tbody .baggage-lower-limit{background:#fff5e3}
+.flight-baggage-table tbody strong,.flight-baggage-table tbody span{display:block}
+.flight-baggage-table tbody span{font-weight:500;color:#4b6767}
+.flight-baggage-table tbody .baggage-date{margin-bottom:4px;font-size:12px;font-weight:750;color:#146458}
+.flight-baggage-table tbody strong{color:#163a3d}
+.baggage-notes{margin:12px 2px;color:#4b6767;font-size:13px;line-height:1.5}
+.baggage-notes p{margin:4px 0}
+.baggage-common-limit{padding:12px 15px;border-radius:12px;background:#e1f1eb;color:#174a47;font-size:14px;line-height:1.45}
+.baggage-common-limit strong{display:block}
+@media(max-width:600px){
+  .flight-baggage-table{font-size:12px}
+  .flight-baggage-table th,.flight-baggage-table td{padding:9px 7px;overflow-wrap:break-word}
+  .flight-baggage-table tbody .baggage-date{font-size:11px}
+  .baggage-notes,.baggage-common-limit{font-size:12px}
+}

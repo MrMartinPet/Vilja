@@ -1,5 +1,13 @@
-const CACHE="vilja-portal-v37";
+const CACHE="vilja-portal-v38";
+const SPOTMASTER_BILDER = [
+  "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
+  "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
+  "slangkrok", "spreja", "spreja-ur", "starta", "sug-upp",
+  "ta-isar", "tom-rentank"
+];
 const ASSETS=[
+ "./spotmaster/","./spotmaster/index.html","./spotmaster/guide.js","./spotmaster/stil.css",
+ ...SPOTMASTER_BILDER.map(namn => "./spotmaster/bilder/" + namn + ".webp"),
  "./","./index.html","./viljas-appar.html","./engelska-skyltar.html","./begrepp.html",
  "./resa/","./resa/index.html","./resa/style.css","./resa/app.js","./resa/plan.json",
  "./klockan/","./klockan/index.html","./klockan/style.css","./klockan/time.js","./klockan/game.js",

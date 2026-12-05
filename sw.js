@@ -1,10 +1,11 @@
-const CACHE="vilja-portal-v36";
+const CACHE="vilja-portal-v37";
 const ASSETS=[
  "./","./index.html","./viljas-appar.html","./engelska-skyltar.html","./begrepp.html",
  "./resa/","./resa/index.html","./resa/style.css","./resa/app.js","./resa/plan.json",
  "./klockan/","./klockan/index.html","./klockan/style.css","./klockan/time.js","./klockan/game.js",
  "./ponnyforsvaret/","./ponnyforsvaret/index.html","./ponnyforsvaret/game.css","./ponnyforsvaret/game.js",
  "./matteprov.html","./matteprov.css","./matteprov.js","./manifest.json",
+ "./medeltiden/","./medeltiden/index.html","./medeltiden/stil.css","./medeltiden/app.js","./medeltiden/motor.js","./medeltiden/innehall.js","./medeltiden/hamn.webp",
  "./djur.html","./djur.css","./djur-data.js","./djur.js",
  "./mattespel.html","./mattespel.js",
  "./icon-192.png","./icon-512.png"

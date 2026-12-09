@@ -1,4 +1,4 @@
-const CACHE="vilja-portal-v39";
+const CACHE="vilja-portal-v40";
 const SPOTMASTER_BILDER = [
   "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
   "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
@@ -8,7 +8,7 @@ const SPOTMASTER_BILDER = [
 const ASSETS=[
  "./spotmaster/","./spotmaster/index.html","./spotmaster/guide.js","./spotmaster/stil.css",
  ...SPOTMASTER_BILDER.map(namn => "./spotmaster/bilder/" + namn + ".webp"),
- "./","./index.html","./viljas-appar.html","./mallorca-minne.html","./engelska-skyltar.html","./begrepp.html",
+ "./","./index.html","./viljas-appar.html","./mallorca-minne.html","./audio/mallorca-story.mp3","./engelska-skyltar.html","./begrepp.html",
  "./resa/","./resa/index.html","./resa/style.css","./resa/app.js","./resa/plan.json",
  "./klockan/","./klockan/index.html","./klockan/style.css","./klockan/time.js","./klockan/game.js",
  "./ponnyforsvaret/","./ponnyforsvaret/index.html","./ponnyforsvaret/game.css","./ponnyforsvaret/game.js",

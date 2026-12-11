@@ -3,698 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#f9f8fe">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Viljas appar</title>
+  <title>Viljas läxapp</title>
+  <link rel="icon" href="laxapp/brand.svg">
   <link rel="manifest" href="manifest.json">
-  <style>
-    :root{
-      --bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#667085;
-      --blue:#2563eb;--blue2:#dbeafe;--green:#16803d;--green2:#dcfce7;
-      --red:#b42318;--red2:#fee4e2;--border:#d9e2ef;
-      --shadow:0 16px 38px rgba(23,32,51,.12);--radius:24px;
-    }
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-    body{min-height:100dvh}
-    button{font:inherit;border:0;cursor:pointer}
-    .app{max-width:560px;min-height:100dvh;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-    header{padding:8px 4px 2px}
-    h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.035em}
-    .sub{margin:7px 0 0;color:var(--muted);font-weight:650}
-    .screen{display:none;flex:1}
-    .screen.active{display:flex;flex-direction:column}
-    .home{gap:12px;padding-bottom:10px}
-    .sectionCard{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:16px}
-    .sectionTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-    .sectionTitle strong{font-size:22px}
-    .pill{font-size:12px;font-weight:900;color:var(--blue);background:var(--blue2);padding:7px 10px;border-radius:999px}
-    .homeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .homeBtn{min-height:112px;border-radius:20px;padding:16px;text-align:left;color:white;background:var(--blue);box-shadow:0 10px 22px rgba(37,99,235,.18)}
-    .homeBtn.secondary{background:#172033;box-shadow:none}
-    .homeBtn strong{display:block;font-size:20px;margin-bottom:5px}
-    .homeBtn span{font-size:13px;opacity:.92;font-weight:650;line-height:1.3}
-    .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-    .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-    .backBtn{background:#e9eef5;color:var(--text);border-radius:14px;padding:10px 13px;font-weight:850}
-    .counter{color:var(--muted);font-weight:800;font-size:14px}
-    .progress{height:9px;background:#e7edf5;border-radius:999px;overflow:hidden;margin-bottom:12px}
-    .progress>div{height:100%;background:var(--blue);width:0;transition:width .2s}
-    .modeLabel{text-align:center;color:var(--blue);font-size:13px;font-weight:950;margin-bottom:8px}
-    .flashWrap{perspective:1000px;flex:1;min-height:330px}
-    .flash{position:relative;width:100%;height:100%;min-height:330px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
-    .flash.flipped{transform:rotateY(180deg)}
-    .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:var(--card)}
-    .face.back{transform:rotateY(180deg);background:linear-gradient(180deg,#eff6ff,#fff)}
-    .word{font-size:40px;font-weight:950;letter-spacing:-.04em;overflow-wrap:anywhere}
-    .definition{font-size:23px;line-height:1.35;font-weight:800}
-    .hint{position:absolute;bottom:18px;left:0;right:0;color:var(--muted);font-weight:700;font-size:13px}
-    .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-    .btn{min-height:52px;border-radius:16px;padding:12px 14px;font-weight:900;background:var(--blue);color:#fff}
-    .btn.light{background:#e9eef5;color:var(--text)}
-    .spellPanel{display:flex;flex-direction:column;gap:12px;min-height:520px}
-    .speaker{width:104px;height:104px;border-radius:50%;margin:8px auto 0;background:var(--blue);color:white;font-size:44px;box-shadow:var(--shadow)}
-    .listen{text-align:center;font-size:17px;font-weight:800}
-    .answerDisplay{width:100%;min-height:62px;border:2px solid var(--border);border-radius:16px;padding:13px 14px;font-size:24px;text-align:center;font-weight:850;background:#fff;display:block;outline:none}
-    .answerDisplay:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2)}
-    .answerDisplay.empty{color:#98a2b3;font-size:15px;font-weight:700}
-    .result{min-height:60px;border-radius:18px;padding:12px;display:none;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:850;line-height:1.35}
-    .result.good{display:flex;background:var(--green2);color:var(--green)}
-    .result.bad{display:flex;background:var(--red2);color:var(--red)}
-    .keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;user-select:none}
-    .key{min-height:42px;border-radius:11px;background:#eef2f7;color:var(--text);font-weight:900;font-size:17px;border:1px solid #dce3ec}
-    .key:active{transform:scale(.97)}
-    .key.space{grid-column:span 4;font-size:14px}
-    .key.backspace{grid-column:span 3;background:#dde5ef}
-    .keyboard.disabled{opacity:.45;pointer-events:none}
-    .spellActions{display:grid;grid-template-columns:1fr;gap:8px}
-    .scoreBox{text-align:center;margin:auto 0;padding:18px 10px}
-    .scoreBig{font-size:64px;font-weight:950;letter-spacing:-.05em}
-    .scoreText{font-size:19px;font-weight:800;color:var(--muted);margin-bottom:20px}
-    .tiny{text-align:center;color:var(--muted);font-size:12px;font-weight:650;margin-top:2px}
-    @media(max-width:430px){
-      .app{padding:10px}
-      h1{font-size:27px}
-      .homeBtn{min-height:104px;padding:13px}
-      .homeBtn strong{font-size:18px}
-      .word{font-size:35px}
-      .definition{font-size:21px}
-      .flashWrap,.flash{min-height:300px}
-      .speaker{width:92px;height:92px;font-size:39px}
-      .keyboard{gap:5px}
-      .key{min-height:40px;font-size:16px}
-    }
-    .mathPanel{display:flex;flex-direction:column;gap:16px;flex:1}
-    .mathPanel p,.sectionCard p{font-size:16px;line-height:1.5;margin:0 0 12px}
-    .mathQuestion{font-size:clamp(36px,9vw,52px);font-weight:950;text-align:center;padding:24px 0;letter-spacing:-.025em}
-    .mathTimer{font-size:30px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--blue)}
-    .mathTimer[hidden]{display:none}
-    .mathHistory{font-size:16px;line-height:1.6;color:var(--muted)}
-    .mathPanel .scoreBig{text-align:center}
-    .mathPanel summary{font-size:16px;font-weight:800;padding:16px 0;cursor:pointer}
-    .mathReviewRow{padding:10px 0;border-bottom:1px solid var(--border);font-size:16px}
-    .mathReviewRow.wrong{color:var(--red)}
-    button:disabled{opacity:.45;cursor:default}
-  
-/* Ny organiserad läxdashboard – övriga övningsskärmar behålls orörda. */
-body.dashboard{background:linear-gradient(180deg,#f3f8fc,#f7f8fc 380px,#f5f7fb)}
-body.dashboard .app{max-width:1090px;padding:16px 18px 38px;gap:0}
-.dashAppHeader{display:flex;justify-content:space-between;align-items:center;gap:13px;padding:5px 2px 23px;color:#213648}
-.dashAppHeader strong{font-weight:940;font-size:19px;letter-spacing:-.04em}
-.dashBackLink{font-size:13px;font-weight:820;text-decoration:none;color:#417d82;white-space:nowrap}
-.dashBackLink:hover{text-decoration:underline}
-.dashHeaderHint{font-size:11px;font-weight:950;color:#8395a6;letter-spacing:.11em;white-space:nowrap}
-.dashHome{display:flex;flex-direction:column;gap:0}
-.dashIntro{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#e1f4ee,#e8eafc 80%,#f6ebf7);border:1px solid #d9e9e7;border-radius:28px;padding:30px 35px;overflow:hidden;position:relative;min-height:190px}
-.dashIntro:after{content:"";height:210px;width:230px;background:#fff5;border-radius:50%;position:absolute;right:-90px;bottom:-115px}
-.dashEyebrow{font-size:11px;letter-spacing:.12em;font-weight:950;color:#2b8e8c;text-transform:uppercase}
-.dashIntro h1{font-size:clamp(34px,4.5vw,52px);line-height:1.05;margin:12px 0 7px;letter-spacing:-.06em}
-.dashIntro p{font-size:14px;color:#607588;line-height:1.6;margin:0}
-.dashAvatar{height:135px;width:158px;display:flex;align-items:center;justify-content:center;flex-direction:column;transform:rotate(-9deg);position:relative;z-index:1}
-.dashAvatar span{font-size:85px;filter:drop-shadow(0 10px 10px #1f68721c)}
-.dashAvatar b{font-size:10px;color:#35777c;letter-spacing:.1em}
-.dashAnchor{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 24px}
-.dashAnchor a{text-decoration:none;border-radius:999px;border:1px solid #dce8ef;background:#fff;color:#586f7d;font-size:12px;font-weight:840;padding:11px 15px;white-space:nowrap;min-height:42px}
-.dashAnchor a:hover{border-color:#90c9c7;background:#f2fbf8}
-.dashSection{margin:0 0 28px;scroll-margin-top:16px}
-.dashSectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.dashSectionHead h2{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.045em;margin:5px 0 0;line-height:1.14}
-.dashSectionTag{background:#e9eafa;color:#565d9c;font-weight:900;font-size:12px;padding:8px 12px;border-radius:99px;white-space:nowrap}
-.dashPriorityGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.dashHeroCard{min-height:302px;border-radius:24px;padding:24px;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 9px 28px #3549610b}
-.dashHeroCard:after{content:"";position:absolute;right:-85px;top:30px;background:#ffffff36;width:200px;height:200px;border-radius:50%;pointer-events:none}
-.dashCardCover{position:absolute;inset:0;border-radius:inherit;z-index:3;cursor:pointer}
-.dashHeroCard.words{background:linear-gradient(135deg,#f7e9fb,#fcf1e6);border:1px solid #f0d8e9}
-.dashHeroCard.animals{background:linear-gradient(135deg,#dcf5e9,#ddecfa);border:1px solid #cae7e6}
-.dashCardTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.dashCardBadge{font-size:10px;font-weight:950;letter-spacing:.09em;color:#75639d;position:relative;z-index:2}
-.dashHeroCard.animals .dashCardBadge{color:#21766c}
-.dashCardMascot{font-size:58px;line-height:1;transform:rotate(9deg);filter:drop-shadow(0 10px 7px #344c5a12);position:relative;z-index:1}
-.dashHeroCard h3{font-size:clamp(24px,2.7vw,31px);line-height:1.12;letter-spacing:-.055em;margin:8px 0 8px}
-.dashHeroCard p{font-size:13px;line-height:1.62;color:#526577;margin:0 0 15px;max-width:440px;flex:1;position:relative;z-index:1}
-.dashCardMeta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
-.dashCardMeta span{background:#ffffff9e;padding:7px 11px;border-radius:999px;font-weight:830;font-size:11px;color:#46617b}
-.dashCardActions{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:4}
-.dashCardActions button,.dashCardActions a,.dashHeroLink{border:0;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:880;min-height:44px;cursor:pointer;flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;background:#433e80;color:#fff}
-.dashCardActions button:nth-child(2),.dashCardActions a:nth-child(2){background:#fff;color:#4e487b;border:1px solid #cfcbe3}
-.dashCardActions button:hover,.dashCardActions a:hover,.dashHeroLink:hover{filter:brightness(1.07)}
-.dashHeroLink{background:#086f70;flex:none}
-.dashAnimalProgress{margin:0 0 13px}
-.dashAnimalProgressTop{font-size:11px;font-weight:830;color:#477775;display:flex;justify-content:space-between;gap:7px;margin-bottom:5px}
-.dashMeter{height:8px;border-radius:15px;background:#ffffffb9;overflow:hidden}
-.dashMeter span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#1c9c87,#80c9a2);border-radius:15px;transition:width .25s}
-.dashStudyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.dashTaskCard{background:#fff;border:1px solid #e0e8f1;border-radius:21px;padding:19px;box-shadow:0 5px 23px #2b3f5609;display:flex;flex-direction:column;gap:12px}
-.dashTaskIcon{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;font-size:28px}
-.dashTaskIcon.clock{background:#eae8ff}.dashTaskIcon.mental{background:#e0f6f2}.dashTaskIcon.math{background:#fff0df}
-.dashTaskBody{flex:1}
-.dashTaskType{color:#7d8a9d;font-size:10px;font-weight:950;letter-spacing:.09em}
-.dashTaskCard h3{font-size:20px;letter-spacing:-.04em;margin:7px 0 5px}
-.dashTaskCard p{font-size:13px;color:#6a7b8a;line-height:1.55;margin:0}
-.dashTaskLink{font-size:13px;font-weight:890;color:#166d7c;text-decoration:none;display:inline-block;padding:5px 0}
-.dashTaskLink:hover{text-decoration:underline}
-.dashCardActions a[href^='begrepp.html']{min-height:54px;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:rgba(67,62,128,.16);position:relative;z-index:5}
-.dashCardActions a[href^='begrepp.html']:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
-.dashCardActions .dashSmallButton{background:#1f6e7a;color:#fff;font-size:12px;padding:10px;white-space:nowrap}
-.dashCardActions .dashSmallButton.other{background:#e6f3f1;color:#175b66;border:0}
-.dashGamesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.dashGameCard{display:flex;align-items:center;gap:14px;padding:20px;border-radius:21px;text-decoration:none;min-height:151px;position:relative;overflow:hidden;box-shadow:0 6px 19px #2538540e}
-.dashGameCard.pony{background:#253d34;color:#fff}
-.dashGameCard.space{background:linear-gradient(120deg,#293779,#6660bb);color:#fff}
-.dashGameEmoji{font-size:53px;flex-shrink:0}
-.dashGameCard div{flex:1;position:relative;z-index:1}
-.dashGameCard div span{font-size:10px;letter-spacing:.09em;font-weight:950;color:#e7d0ac}
-.dashGameCard.space div span{color:#dad5ff}
-.dashGameCard h3{font-size:20px;line-height:1.17;letter-spacing:-.04em;margin:7px 0}
-.dashGameCard p{margin:0;font-size:12px;color:#e6f1e8}
-.dashGameCard.space p{color:#e7e7ff}
-.dashGameCard>b{font-size:21px;align-self:flex-start}
-.dashFamilyCard{display:flex;align-items:center;gap:15px;text-decoration:none;padding:16px 20px;border-radius:18px;background:#fff;border:1px solid #dbe8eb;min-height:91px}
-.dashFamilyEmoji{font-size:40px}
-.dashFamilyCard div{flex:1}
-.dashFamilyCard b{font-size:16px;letter-spacing:-.03em}
-.dashFamilyCard p{font-size:12px;color:#738693;margin:4px 0 0}
-.dashFamilyArrow{font-size:20px;color:#218184}
-@media(max-width:750px){.dashPriorityGrid,.dashGamesGrid{grid-template-columns:1fr}.dashStudyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashHeroCard{min-height:280px}.dashHeroCard p{flex:0 1 auto}}
-@media(max-width:530px){
- body.dashboard .app{padding:11px 9px 30px}
- .dashAppHeader{padding:7px 4px 18px}
- .dashAppHeader strong{font-size:17px}
- .dashHeaderHint{display:none}
- .dashBackLink{font-size:12px}
- .dashIntro{padding:24px 20px;border-radius:22px;min-height:163px}
- .dashIntro h1{font-size:37px}
- .dashIntro p{max-width:250px;font-size:12px}
- .dashAvatar{position:absolute;right:-12px;bottom:2px;opacity:.5}
- .dashAvatar span{font-size:79px}
- .dashAvatar b{display:none}
- .dashAnchor{margin:12px 0 22px}
- .dashAnchor a{font-size:11px;padding:10px 12px}
- .dashSection{margin-bottom:25px}
- .dashSectionHead h2{font-size:23px}
- .dashHeroCard{min-height:0;padding:20px;border-radius:20px}
- .dashHeroCard h3{font-size:27px}
- .dashHeroCard p{font-size:13px}
- .dashStudyGrid{grid-template-columns:1fr 1fr;gap:8px}
- .dashTaskCard{padding:13px;border-radius:17px}
- .dashTaskCard h3{font-size:17px}
- .dashTaskCard p{font-size:11px}
- .dashTaskIcon{width:43px;height:43px;font-size:23px;border-radius:12px}
- .dashCardActions .dashSmallButton{padding:10px 6px;font-size:11px}
- .dashGameCard{padding:15px;min-height:125px;border-radius:17px}
- .dashGameEmoji{font-size:44px}
- .dashGameCard h3{font-size:18px}
-}
-@media(max-width:360px){.dashStudyGrid{grid-template-columns:1fr}.dashHeroCard h3{font-size:23px}.dashCardActions{flex-direction:column}}
-
-    .historyTile{display:flex;align-items:center;gap:16px;padding:18px 22px;text-decoration:none;background:#174b44;color:#fff;border-radius:20px;box-shadow:0 8px 22px #193c3920}.historyTile img{width:88px;height:68px;object-fit:cover;border-radius:12px}.historyTile b,.historyTile small{display:block}.historyTile b{font-size:1.25rem}.historyTile small{font-size:.95rem;margin-top:4px;color:#e1f4e9}@media(max-width:480px){.historyTile{padding:14px;gap:12px}.historyTile img{width:66px;height:60px}}
-  </style>
-<style>
-.roadTile{text-decoration:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px;border-radius:19px;background:linear-gradient(110deg,#e0f2fe,#eef2ff);border:1px solid #bfdbfe;width:100%;text-align:left;color:#1e3a8a}.roadTile b{display:block;font-size:17px}.roadTile small{display:block;font-size:12px;margin-top:3px;color:#475569}.roadEmoji{font-size:32px}.roadPanel{display:flex;flex-direction:column;gap:13px}.roadCard{min-height:280px;border-radius:24px;background:linear-gradient(145deg,#dbeafe,#fff);border:2px solid #bfdbfe;padding:22px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:14px;width:100%;color:#172033}.roadCard .sign{font-size:64px}.roadCard .term{font-size:27px;font-weight:900}.roadCard .explain{font-size:21px;font-weight:750;line-height:1.4}.roadStats{display:flex;justify-content:space-between;font-weight:800;color:#475569}.roadActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.roadActions button{min-height:50px;border-radius:14px;font-weight:850}.roadKnown{background:#dcfce7;color:#166534}.roadAgain{background:#fee2e2;color:#991b1b}
-</style></head>
-<body class="dashboard">
-  <div class="app">
-    <header class="dashAppHeader">
-      <a href="./" class="dashBackLink">← Familjeportalen</a>
-      <strong>✦ Viljas appar</strong>
-      <span class="dashHeaderHint">LÄR · ÖVA · SPELA</span>
-    </header>
-
-    <main id="home" class="screen active home dashHome">
-      <section class="dashIntro" aria-label="Viljas läxöversikt">
-        <div><span class="dashEyebrow">✦ DIN EGEN LÄXHÖRNA</span><h1>Hej Vilja! <span aria-hidden="true">👋</span></h1><p>Vad vill du träna på idag? Här hittar du allt på ett ställe.</p></div>
-        <div class="dashAvatar" aria-hidden="true"><span>📚</span><b>DU KAN DET HÄR!</b></div>
-      </section>
-      <nav class="dashAnchor" aria-label="Hoppa till avsnitt">
-        <a href="#dashWeek">⭐ Aktuellt</a><a href="#dashPractice">⌚ Träna</a><a href="#dashGames">🎮 Spela</a>
+  <link rel="preload" href="laxapp/nunito-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="laxapp/bas.css">
+  <link rel="stylesheet" href="laxapp/hem.css">
+  <script defer src="laxapp/minne.js"></script>
+  <script defer src="laxapp/hem.js"></script>
+  <script defer src="laxapp/huvudrakning.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7S2.1 14.5 2.1 8.6A5.4 5.4 0 0 1 12 5.7a5.4 5.4 0 0 1 9.9 2.9c0 5.9-9.9 12.1-9.9 12.1Z"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.4"/><rect x="10" y="7" width="4" height="14" rx="1.4"/><rect x="17" y="3" width="4" height="18" rx="1.4"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20v-1a6.6 5 0 0 1 13.1 0v1M16 4.7a3.5 3.5 0 0 1 0 6.7M21.5 20v-1.6q0-3.1-3.7-4.1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 13h3q2 0 2 2v4q0 2-2 2a3 3 0 0 1-3-3v-5Zm18 0h-3q-2 0-2 2v4q0 2 2 2a3 3 0 0 0 3-3v-5Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4c0-1.65 1.8-2.5 3.2-1.7L21 10.2a2.1 2.1 0 0 1 0 3.6L8.2 21.7C6.8 22.5 5 21.6 5 20Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap headerInside">
+      <a class="brand heavy" href="viljas-appar.html"><img src="laxapp/brand.svg" alt="" width="42" height="39">Viljas läxapp</a>
+      <nav class="tabs" aria-label="Huvudmeny">
+        <a href="#hem"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Hem</a>
+        <a href="#favoriter"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Favoriter</a>
+        <a href="#framsteg"><svg class="icon" aria-hidden="true"><use href="#i-graph"/></svg>Framsteg</a>
       </nav>
-
-      <section class="dashSection"><a class="roadTile" href="mallorca-minne.html"><span class="roadEmoji">🐴</span><span><b>Engelska – My memory: Mallorca</b><small>Lyssna, öva meningar och berätta utan text.</small></span><span style="margin-left:auto">›</span></a></section>
-      <section class="dashSection"><a class="historyTile" href="medeltiden/"><img src="medeltiden/hamn.webp" alt="" width="88" height="68"><span><b>Medeltiden</b><small>Historia · Träna inför provet och testa vad du kan.</small></span></a></section>
-      <section class="dashSection"><a class="roadTile" href="engelska-skyltar.html"><span class="roadEmoji">🚦</span><span><b>Engelska – 17 trafikskyltar</b><small>Flashcards · Förklara skyltarna på enkel engelska</small></span><span style="margin-left:auto">›</span></a></section>
-      <section id="dashWeek" class="dashSection">
-        <div class="dashSectionHead"><div><span class="dashEyebrow">DET VIKTIGASTE JUST NU</span><h2>⭐ Den här veckans läxor</h2></div><span class="dashSectionTag">Vecka 47</span></div>
-        <div class="dashPriorityGrid">
-          <article class="dashHeroCard words">
-            <div class="dashCardTop"><span class="dashCardBadge">📖 SVENSKA · VECKANS ORD</span><span class="dashCardMascot" aria-hidden="true">✏️</span></div>
-            <h3>Veckans begrepp</h3>
-            <p>12 ord att kunna förklara och stava. Blanda mellan kunskapskort och lyssna-och-skriv!</p>
-            <div class="dashCardMeta"><span>📅 v. 47</span><span>📘 12 begrepp</span></div>
-            <a href="begrepp.html" class="dashCardCover" aria-label="Öppna Veckans begrepp"></a>
-            <div class="dashCardActions"><a href="begrepp.html?mode=flash">🧠 Förklara orden</a><a href="begrepp.html?mode=spell">🔊 Träna stavning</a></div>
-          </article>
-          <article class="dashHeroCard animals">
-            <div class="dashCardTop"><span class="dashCardBadge">🧬 BIOLOGI · AKTUELLT PROV</span><span class="dashCardMascot" aria-hidden="true">🦋</span></div>
-            <h3>Prov: Djurens värld</h3>
-            <p>Lär dig om djur, spela övningar och testa dig med ett riktigt slutprov med både faktafrågor och resonemang.</p>
-            <div class="dashCardMeta"><span>🌿 9 områden</span><span>🎓 Slutprov</span></div>
-            <div class="dashAnimalProgress"><div class="dashAnimalProgressTop"><span>Din inlärning</span><b id="animalsDashCount">0 av 9 kapitel</b></div><div class="dashMeter"><span id="animalsDashMeter"></span></div></div>
-            <a class="dashHeroLink" href="djur.html">Öppna djurträningen <span aria-hidden="true">→</span></a>
-          </article>
+      <a class="family" href="./" aria-label="Familjeportalen"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>Familjeportalen</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="home">
+    <div class="welcome">
+      <h1><span id="heading">Hej Vilja!</span>
+        <svg id="spark" aria-hidden="true" width="41" height="37" viewBox="0 0 46 42">
+          <path fill="#ffc33e" stroke="#f7ad23" stroke-width="1.5" stroke-linejoin="round" d="M17 5q2 14 14 17-11 2-14 16Q14 24 3 22 15 19 17 5Z"/>
+          <path fill="#ad83fa" d="M34 0q1 9 9 10-8 2-9 10Q32 12 25 10 32 9 34 0Z"/><circle fill="#ff91b2" cx="37" cy="29" r="3"/>
+        </svg>
+      </h1>
+      <div class="today"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><time id="today"></time></div>
+    </div>
+    <section class="feature" id="feature" aria-labelledby="storyTitle">
+      <div class="coast"><img src="laxapp/mallorca.webp" alt="" fetchpriority="high"></div>
+      <div class="featureBody">
+        <div class="featureTop"><span><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg>Engelska</span><span id="sentences">8 meningar</span></div>
+        <h2 id="storyTitle" lang="en">My memory – Mallorca</h2>
+        <p>Lyssna och öva en mening i taget.</p>
+        <a class="primary" id="startStory" href="mallorca-minne.html"><svg class="icon filled" aria-hidden="true"><use href="#i-play"/></svg><span>Börja öva</span></a>
+      </div>
+      <button type="button" class="heart" data-fav="story" aria-pressed="false" aria-label="Favorit, My memory – Mallorca"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+    </section>
+    <section aria-labelledby="lessonsTitle" id="library">
+      <div class="titleRow" id="chooser">
+        <h2 id="lessonsTitle">Mina övningar</h2>
+        <div id="filters" role="group" aria-label="Visa övningar i">
+          <button data-filter="alla" aria-pressed="true">Alla</button>
+          <button data-filter="sprak" aria-pressed="false">Språk</button>
+          <button data-filter="matte" aria-pressed="false">Matte</button>
+          <button data-filter="so" aria-pressed="false">SO &amp; NO</button>
+          <button data-filter="spel" aria-pressed="false">Spel</button>
         </div>
-      </section>
-
-      <section id="dashPractice" class="dashSection">
-        <div class="dashSectionHead"><div><span class="dashEyebrow">BRA ATT ÖVA LITE PÅ OFTA</span><h2>⌚ Matte &amp; klockan</h2></div></div>
-        <div class="dashStudyGrid">
-          <article class="dashTaskCard"><div class="dashTaskIcon clock">🕒</div><div class="dashTaskBody"><span class="dashTaskType">TIDEN</span><h3>Klockmästaren</h3><p>Ställ visarna, träna analog och digital klocka.</p></div><a class="dashTaskLink" href="klockan/">Öva klockan →</a></article>
-          <article class="dashTaskCard"><div class="dashTaskIcon mental">🔢</div><div class="dashTaskBody"><span class="dashTaskType">MATEMATIK</span><h3>Huvudräkning</h3><p>40 tal med synlig eller dold timer.</p></div><div class="dashCardActions"><button class="dashSmallButton" data-math="hidden" type="button">Dold tid</button><button class="dashSmallButton other" data-math="visible" type="button">Synlig tid</button></div></article>
-          <article class="dashTaskCard"><div class="dashTaskIcon math">📝</div><div class="dashTaskBody"><span class="dashTaskType">EXTRA REPETITION</span><h3>Matteprov</h3><p>11 frågor om decimaler, tallinje och uppställning.</p></div><a class="dashTaskLink" href="matteprov.html">Öppna matteprovet →</a></article>
-        </div>
-      </section>
-
-      <section id="dashGames" class="dashSection">
-        <div class="dashSectionHead"><div><span class="dashEyebrow">LÄRANDE KAN VARA KUL</span><h2>🎮 Spel &amp; äventyr</h2></div></div>
-        <div class="dashGamesGrid">
-          <a class="dashGameCard pony" href="ponnyforsvaret/"><span class="dashGameEmoji" aria-hidden="true">🐴</span><div><span>STRATEGISPEL · 10 BANOR</span><h3>Vilja &amp; Vildponnyerna</h3><p>Rädda ponnyflocken i skogen!</p></div><b aria-hidden="true">↗</b></a>
-          <a class="dashGameCard space" href="mattespel.html"><span class="dashGameEmoji" aria-hidden="true">🚀</span><div><span>MATTESPEL · TRE NIVÅER</span><h3>Stjärnjakten</h3><p>Samla stjärnor med addition.</p></div><b aria-hidden="true">↗</b></a>
-        </div>
-      </section>
-
-    </main>
-
-    <main id="mathSetup" class="screen"><div class="panel mathPanel">
-      <div class="toprow"><button class="backBtn" data-home>Meny</button><span class="counter">Huvudräkning</span></div>
-      <h2 id="mathModeTitle">Dold timer</h2>
-      <p>20 additioner och 20 subtraktioner från läxan, i samma ordning. Räkna i huvudet och skriv ditt svar.</p>
-      <p>Tiden börjar när du trycker på Starta. Inget stopp efter fem minuter. Alla svar rättas när du är klar.</p>
-      <div id="mathPrevious" class="mathHistory"></div>
-      <button class="btn" id="mathStart">Starta</button>
-    </div></main>
-    <main id="mathScreen" class="screen"><div class="panel mathPanel">
-      <div class="toprow"><button class="backBtn" id="mathExit">Avbryt</button><span class="counter" id="mathCounter"></span></div>
-      <div class="progress"><div id="mathProgress"></div></div>
-      <div id="mathTimer" class="mathTimer" hidden></div>
-      <div class="modeLabel" id="mathCategory"></div>
-      <div class="mathQuestion" id="mathQuestion"></div>
+      </div>
+      <div class="collection" id="collection"></div>
+      <div class="empty" id="empty" hidden>
+        <svg aria-hidden="true" class="icon"><use href="#i-heart"/></svg>
+        <h2>Vilka övningar gillar du mest?</h2>
+        <p>Tryck på hjärtat vid en övning så hamnar den här.</p>
+        <a href="#hem" class="primary">Välj övningar</a>
+      </div>
+      <noscript>Slå på JavaScript för att visa alla övningar och spel.</noscript>
+    </section>
+    <section id="progressPage" hidden>
+      <p>Här ser du vad du har övat på den här enheten.</p>
+      <div class="records" id="records"></div>
+    </section>
+    <div class="sr-only" id="announcement" role="status"></div>
+  </main>
+  <div id="saveWarning" role="status" hidden>Ändringarna kan inte sparas på enheten.</div>
+  <main id="mental" hidden>
+    <section id="mathSetup" class="panel">
+      <a class="backLink" href="#hem" data-home>Till läxappen</a>
+      <div class="mathTitle"><span class="art" data-img="mental"></span><h1>Huvudräkning</h1></div>
+      <p>Räkna 20 plustal och 20 minustal i huvudet. Du får se alla rätta svar när du är klar.</p>
+      <fieldset><legend>Vill du se tiden medan du räknar?</legend>
+        <div class="choiceRow"><button data-math="hidden" aria-pressed="true">Dold tid</button><button data-math="visible" aria-pressed="false">Synlig tid</button></div>
+      </fieldset>
+      <p class="hint">Tiden startar med första talet. Ta den tid du behöver.</p>
+      <div id="mathPrevious"></div>
+      <button class="primary" id="mathStart">Starta</button>
+    </section>
+    <section id="mathScreen" class="panel" hidden>
+      <div class="toprow"><button id="mathExit">Avbryt</button><span id="mathCounter"></span></div>
+      <div class="meter"><div id="mathProgress"></div></div>
+      <div id="mathTimer" class="time" hidden></div>
+      <div id="mathCategory"></div>
+      <div id="mathQuestion" class="heavy" aria-live="polite"></div>
       <form id="mathForm">
-        <input class="answerDisplay" id="mathAnswer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Ditt svar" placeholder="Ditt svar" required>
-        <div class="nav"><button class="btn light" id="mathPrev" type="button">Förra</button><button class="btn" id="mathNext" type="submit">Nästa</button></div>
+        <input id="mathAnswer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Ditt svar" placeholder="Ditt svar" required>
+        <div class="choiceRow"><button class="soft" id="mathPrev" type="button">Förra</button><button class="primary" id="mathNext" type="submit">Nästa</button></div>
       </form>
-    </div></main>
-    <main id="mathDone" class="screen"><div class="panel mathPanel">
-      <div class="toprow"><button class="backBtn" data-home>Meny</button><span class="counter">Resultat</span></div>
-      <div class="scoreBig" id="mathScore"></div><div class="mathTimer" id="mathFinalTime"></div>
+    </section>
+    <section id="mathDone" class="panel" hidden>
+      <a class="backLink" href="#hem" data-home>Till läxappen</a>
+      <h1 id="mathScore"></h1><div class="time" id="mathFinalTime"></div>
       <p id="mathSummary" role="status"></p><div id="mathComparison"></div>
-      <button class="btn" id="mathAgain">Försök igen</button>
+      <button class="primary" id="mathAgain">Försök igen</button>
       <details><summary>Visa alla svar</summary><div id="mathReview"></div></details>
-    </div></main>
-
-    <main id="flashScreen" class="screen">
-      <div class="panel" style="display:flex;flex-direction:column;flex:1">
-        <div class="toprow">
-          <button class="backBtn" data-home>← Meny</button>
-          <div class="counter" id="flashCounter"></div>
-        </div>
-        <div class="progress"><div id="flashProgress"></div></div>
-        <div class="modeLabel" id="flashMode"></div>
-        <div class="flashWrap">
-          <div class="flash" id="flashCard" role="button" tabindex="0" aria-label="Vänd kortet">
-            <div class="face front">
-              <div class="word" id="flashWord"></div>
-              <div class="hint" id="frontHint">Tryck för förklaring</div>
-            </div>
-            <div class="face back">
-              <div class="definition" id="flashDefinition"></div>
-              <div class="hint">Tryck för att vända tillbaka</div>
-            </div>
-          </div>
-        </div>
-        <div class="nav">
-          <button class="btn light" id="prevCard">← Förra</button>
-          <button class="btn" id="nextCard">Nästa →</button>
-        </div>
-      </div>
-    </main>
-
-    <main id="spellScreen" class="screen">
-      <div class="panel spellPanel">
-        <div class="toprow">
-          <button class="backBtn" data-home>← Meny</button>
-          <div class="counter" id="spellCounter"></div>
-        </div>
-        <div class="progress"><div id="spellProgress"></div></div>
-        <div class="modeLabel" id="spellMode"></div>
-
-        <div id="spellPlay">
-          <button class="speaker" id="speakBtn" aria-label="Lyssna på ordet">🔊</button>
-          <div class="listen">Tryck på högtalaren och stava ordet.</div>
-          <input
-            id="answerDisplay"
-            class="answerDisplay"
-            type="text"
-            placeholder="Skriv ordet här"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            enterkeyhint="done"
-            aria-label="Skriv ordet"
-          >
-          <div id="spellResult" class="result"></div>
-          <div class="spellActions" style="margin-top:10px">
-            <button class="btn" id="checkSpell">Kolla svaret</button>
-            <button class="btn light" id="nextSpell" style="display:none">Nästa ord →</button>
-          </div>
-          <div class="tiny">Rättstavning och automatiska textförslag är avstängda för svarsfältet.</div>
-        </div>
-
-        <div id="spellDone" class="scoreBox" style="display:none">
-          <div class="scoreBig" id="scoreBig"></div>
-          <div class="scoreText" id="scoreText"></div>
-          <button class="btn" id="restartSpell">Kör igen</button>
-        </div>
-      </div>
-    </main>
-  </div>
-
-<script>
-const sets = {
-  sv: {
-    label: "Svenska · Begrepp v. 47",
-    lang: "sv-SE",
-    hint: "Tryck för förklaring",
-    words: [
-      {
-            "word": "Hansan",
-            "back": "Ett förbund av handelsstäder under medeltiden. Städerna samarbetade för att skydda och utveckla handeln.",
-            "caseSensitive": true
-      },
-      {
-            "word": "Östersjön",
-            "back": "Havet öster om Sverige, mellan bland annat Sverige, Finland, Baltikum, Polen och Tyskland.",
-            "caseSensitive": true
-      },
-      {
-            "word": "köpmän",
-            "back": "Människor som köper och säljer varor, till exempel mellan städer och länder."
-      },
-      {
-            "word": "Lübeck",
-            "back": "En stad i norra Tyskland som var en viktig handelsstad och ledande inom Hansan på medeltiden.",
-            "caseSensitive": true
-      },
-      {
-            "word": "ståndssamhälle",
-            "back": "Ett samhälle där människor delades in i olika stånd: adel, präster, borgare och bönder."
-      },
-      {
-            "word": "borgare",
-            "back": "Förr en person som hörde till staden och ofta arbetade med handel eller hantverk."
-      },
-      {
-            "word": "inre befruktning",
-            "back": "När en spermie befruktar ett ägg inne i honans kropp."
-      },
-      {
-            "word": "yttre befruktning",
-            "back": "När ägg och spermier möts utanför honans kropp, oftast i vatten."
-      },
-      {
-            "word": "fullständig förvandling",
-            "back": "När en insekt utvecklas från ägg till larv, puppa och vuxen insekt, som en fjäril."
-      },
-      {
-            "word": "ofullständig förvandling",
-            "back": "När en insekt utvecklas från ägg till nymf och sedan vuxen insekt, utan puppstadium."
-      },
-      {
-            "word": "nymf",
-            "back": "En ung insekt som liknar en vuxen insekt men inte är färdigutvecklad, till exempel en ung gräshoppa."
-      },
-      {
-            "word": "puppa",
-            "back": "Stadiet mellan larv och vuxen insekt vid fullständig förvandling."
-      }
-]
-  }
-};
-
-const screens = Array.from(document.querySelectorAll(".screen"));
-function showScreen(id){
-  screens.forEach(function(s){ s.classList.toggle("active", s.id === id); });
-  document.body.classList.toggle("dashboard", id === "home");
-  if(id === "home") refreshAnimalDashboard();
-  window.scrollTo(0,0);
-}
-function refreshAnimalDashboard(){
-  try{
-    const saved = JSON.parse(localStorage.getItem("vilja-biologi-djur-v1") || "{}");
-    const count = Array.isArray(saved.studied) ? saved.studied.length : 0;
-    const label = document.getElementById("animalsDashCount");
-    const meter = document.getElementById("animalsDashMeter");
-    if(label) label.textContent = count + " av 9 kapitel";
-    if(meter) meter.style.width = (Math.min(9,count) / 9 * 100) + "%";
-  }catch(e){}
-}
-window.addEventListener("pageshow", refreshAnimalDashboard);
-window.addEventListener("focus", refreshAnimalDashboard);
-
-document.querySelectorAll("[data-home]").forEach(function(b){
-  b.addEventListener("click", function(){ showScreen("home"); });
-});
-
-let activeSet = "sv";
-let flashIndex = 0;
-const flashCard = document.getElementById("flashCard");
-
-function currentWords(){ return sets[activeSet].words; }
-
-function renderFlash(){
-  const words = currentWords();
-  const item = words[flashIndex];
-  flashCard.classList.remove("flipped");
-  document.getElementById("flashWord").textContent = item.word;
-  document.getElementById("flashDefinition").textContent = item.back;
-  document.getElementById("flashCounter").textContent = (flashIndex + 1) + " av " + words.length;
-  document.getElementById("flashProgress").style.width = (((flashIndex + 1) / words.length) * 100) + "%";
-  document.getElementById("flashMode").textContent = sets[activeSet].label;
-  document.getElementById("frontHint").textContent = sets[activeSet].hint;
-}
-function flipFlash(){ flashCard.classList.toggle("flipped"); }
-flashCard.addEventListener("click", flipFlash);
-flashCard.addEventListener("keydown", function(e){
-  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flipFlash(); }
-});
-document.getElementById("prevCard").addEventListener("click", function(){
-  const words = currentWords();
-  flashIndex = (flashIndex - 1 + words.length) % words.length;
-  renderFlash();
-});
-document.getElementById("nextCard").addEventListener("click", function(){
-  const words = currentWords();
-  flashIndex = (flashIndex + 1) % words.length;
-  renderFlash();
-});
-
-let spellOrder = [];
-let spellIndex = 0;
-let score = 0;
-let answered = false;
-
-const answerDisplay = document.getElementById("answerDisplay");
-const spellResult = document.getElementById("spellResult");
-const checkSpell = document.getElementById("checkSpell");
-const nextSpell = document.getElementById("nextSpell");
-
-function shuffle(array){
-  const a = array.slice();
-  for(let i = a.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-  }
-  return a;
-}
-function normalize(text){
-  return text.trim().toLocaleLowerCase("sv-SE").replace(/\s+/g," ").normalize("NFC");
-}
-function currentSpell(){ return spellOrder[spellIndex]; }
-
-function speakCurrent(){
-  if(!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(currentSpell().word);
-  u.lang = sets[activeSet].lang;
-  u.rate = 0.82;
-  const voices = window.speechSynthesis.getVoices();
-  const exact = voices.find(function(v){ return v.lang.toLowerCase() === u.lang.toLowerCase(); });
-  const prefix = voices.find(function(v){ return v.lang.toLowerCase().startsWith("sv"); });
-  if(exact || prefix) u.voice = exact || prefix;
-  window.speechSynthesis.speak(u);
-}
-
-function renderSpell(){
-  const words = currentWords();
-  answered = false;
-  answerDisplay.value = "";
-  answerDisplay.readOnly = false;
-  spellResult.className = "result";
-  spellResult.textContent = "";
-  checkSpell.style.display = "";
-  nextSpell.style.display = "none";
-  document.getElementById("spellCounter").textContent = (spellIndex + 1) + " av " + words.length;
-  document.getElementById("spellProgress").style.width = (((spellIndex + 1) / words.length) * 100) + "%";
-  document.getElementById("spellMode").textContent = sets[activeSet].label + " · Stavning";
-  setTimeout(function(){ answerDisplay.focus(); }, 80);
-}
-
-function startSpelling(){
-  spellOrder = shuffle(currentWords());
-  spellIndex = 0;
-  score = 0;
-  document.getElementById("spellPlay").style.display = "";
-  document.getElementById("spellDone").style.display = "none";
-  showScreen("spellScreen");
-  renderSpell();
-}
-
-function checkAnswer(){
-  if(answered) return;
-  const typed = normalize(answerDisplay.value);
-  if(!typed) return;
-  answered = true;
-  answerDisplay.readOnly = true;
-  const item = currentSpell();
-  const correctWord = item.word;
-  const isCorrect = typed === normalize(correctWord) &&
-    (!item.caseSensitive || answerDisplay.value.trim().normalize("NFC") === correctWord);
-  if(isCorrect){
-    score++;
-    spellResult.className = "result good";
-    spellResult.textContent = "✓ Rätt! " + item.back;
-  }else{
-    spellResult.className = "result bad";
-    spellResult.textContent = "Inte riktigt. Rätt stavning är: " + correctWord + ". " + item.back;
-  }
-  checkSpell.style.display = "none";
-  nextSpell.style.display = "";
-  nextSpell.textContent = spellIndex === spellOrder.length - 1 ? "Visa resultat" : "Nästa ord →";
-}
-
-checkSpell.addEventListener("click", checkAnswer);
-answerDisplay.addEventListener("keydown", function(e){
-  if(e.key === "Enter"){
-    e.preventDefault();
-    checkAnswer();
-  }
-});
-nextSpell.addEventListener("click", function(){
-  if(spellIndex < spellOrder.length - 1){
-    spellIndex++;
-    renderSpell();
-  }else{
-    answerDisplay.blur();
-    document.getElementById("spellPlay").style.display = "none";
-    document.getElementById("spellDone").style.display = "";
-    document.getElementById("scoreBig").textContent = score + "/" + spellOrder.length;
-    document.getElementById("scoreText").textContent = score === spellOrder.length
-      ? "Perfekt! Alla rätt."
-      : (spellOrder.length - score) + " ord behöver tränas lite till.";
-  }
-});
-document.getElementById("restartSpell").addEventListener("click", startSpelling);
-document.getElementById("speakBtn").addEventListener("click", speakCurrent);
-
-function launchWordStudy(mode, setName){
-  activeSet = Object.prototype.hasOwnProperty.call(sets, setName) ? setName : "sv";
-  if(mode === "flash"){
-    flashIndex = 0;
-    renderFlash();
-    showScreen("flashScreen");
-  }else if(mode === "spell"){
-    startSpelling();
-  }
-}
-document.querySelectorAll("[data-start]").forEach(function(btn){
-  btn.addEventListener("click", function(event){
-    event.preventDefault();
-    launchWordStudy(btn.getAttribute("data-start"), btn.getAttribute("data-set"));
-  });
-});
-// Direct links also work when the page is opened with a saved link or from the home screen.
-if(window.location.hash === "#flashScreen" || window.location.hash === "#spellScreen"){
-  launchWordStudy(window.location.hash === "#flashScreen" ? "flash" : "spell", "sv");
-}
-
-
-</script>
-<script>
-// Exact worksheet questions. Both modes share the same sequence.
-const mathQuestions = [
-[27,8,'+'],[46,7,'+'],[35,9,'+'],[58,6,'+'],[67,8,'+'],
-[29,15,'+'],[47,16,'+'],[38,25,'+'],[56,17,'+'],[68,24,'+'],
-[75,18,'+'],[86,17,'+'],[125,8,'+'],[147,6,'+'],[158,17,'+'],
-[267,35,'+'],[384,29,'+'],[475,38,'+'],[586,27,'+'],[697,46,'+'],
-[32,7,'−'],[41,6,'−'],[53,8,'−'],[62,7,'−'],[71,9,'−'],
-[43,16,'−'],[52,18,'−'],[64,27,'−'],[75,38,'−'],[83,46,'−'],
-[92,17,'−'],[104,28,'−'],[123,7,'−'],[142,16,'−'],[153,27,'−'],
-[264,38,'−'],[375,49,'−'],[482,57,'−'],[593,68,'−'],[704,86,'−']
-];
-const mathEl = id => document.getElementById(id);
-const mathSolution = q => q[2] === '+' ? q[0]+q[1] : q[0]-q[1];
-const mathTime = ms => {const seconds=Math.floor(ms/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
-let mathVisible=false, mathIndex=0, mathAnswers=[], mathStarted=null, mathInterval=null;
-const mathHistoryKey='vilja-head-math-worksheet-v1';
-function readMathHistory(){try{const h=JSON.parse(localStorage.getItem(mathHistoryKey)||'[]');return Array.isArray(h)?h.filter(r=>Number.isFinite(r.ms)&&r.ms>=0&&Number.isInteger(r.score)&&r.score>=0&&r.score<=40):[];}catch(e){return [];}}
-function stopMathTimer(){clearInterval(mathInterval);mathInterval=null;}
-function prepareMath(visible){
-  stopMathTimer();mathStarted=null;mathVisible=visible;
-  mathEl('mathModeTitle').textContent=visible?'Synlig timer':'Dold timer';
-  const history=readMathHistory(), last=history[history.length-1], perfect=history.filter(r=>r.score===40);
-  mathEl('mathPrevious').textContent=last?'Senast: '+mathTime(last.ms)+' · '+last.score+'/40 rätt'+(perfect.length?' · Bästa med alla rätt: '+mathTime(Math.min(...perfect.map(r=>r.ms))):''):'';
-  showScreen('mathSetup');
-}
-function updateMathTimer(){if(mathStarted!==null && mathVisible)mathEl('mathTimer').textContent=mathTime(Date.now()-mathStarted);}
-function renderMath(){
-  const q=mathQuestions[mathIndex];
-  mathEl('mathCounter').textContent=(mathIndex+1)+' av 40';
-  mathEl('mathProgress').style.width=(mathIndex/40*100)+'%';
-  mathEl('mathCategory').textContent=mathIndex<20?'Addition':'Subtraktion';
-  mathEl('mathQuestion').textContent=q[0]+' '+q[2]+' '+q[1]+' = ?';
-  mathEl('mathAnswer').value=mathAnswers[mathIndex]??'';
-  mathEl('mathPrev').disabled=mathIndex===0;
-  mathEl('mathNext').textContent=mathIndex===39?'Klar – visa resultat':'Nästa';
-  mathEl('mathAnswer').focus();
-}
-function startMath(){
-  mathIndex=0;mathAnswers=[];stopMathTimer();
-  mathEl('mathTimer').hidden=!mathVisible;
-  mathStarted=Date.now();showScreen('mathScreen');updateMathTimer();
-  if(mathVisible)mathInterval=setInterval(updateMathTimer,250);
-  renderMath();
-}
-function finishMath(){
-  const elapsed=Date.now()-mathStarted;stopMathTimer();mathStarted=null;
-  const right=mathQuestions.reduce((n,q,i)=>n+(Number(mathAnswers[i])===mathSolution(q)?1:0),0);
-  const history=readMathHistory(), last=history[history.length-1];
-  mathEl('mathScore').textContent=right+'/40 rätt';
-  mathEl('mathFinalTime').textContent='Din tid: '+mathTime(elapsed);
-  mathEl('mathSummary').textContent=right===40?(elapsed<300000?'Alla rätt på under fem minuter!':'Alla rätt! Fortsätt träna mot fem minuter.'):'Bra jobbat! Träna på de '+(40-right)+' talen som blev fel och försök igen.';
-  const best=history.filter(r=>r.score===40);
-  const comparison=[];
-  if(last){const delta=elapsed-last.ms;comparison.push(Math.abs(delta)<1000?'Samma tid som senast.':mathTime(Math.abs(delta))+(delta<0?' snabbare':' långsammare')+' än senast ('+last.score+'/40 rätt).');}
-  if(best.length)comparison.push('Tidigare bästa med alla rätt: '+mathTime(Math.min(...best.map(r=>r.ms)))+'.');
-  mathEl('mathComparison').textContent=comparison.join(' ');
-  mathEl('mathReview').replaceChildren();
-  mathQuestions.forEach((q,i)=>{const solution=mathSolution(q),correct=Number(mathAnswers[i])===solution,row=document.createElement('div');row.className='mathReviewRow'+(correct?'':' wrong');row.textContent=(i+1)+'. '+q[0]+' '+q[2]+' '+q[1]+' = '+mathAnswers[i]+(correct?' ✓':' · Rätt svar: '+solution);mathEl('mathReview').appendChild(row);});
-  try{history.push({ms:elapsed,score:right,date:new Date().toISOString()});localStorage.setItem(mathHistoryKey,JSON.stringify(history));}catch(e){}
-  mathEl('mathAnswer').blur();showScreen('mathDone');
-}
-document.querySelectorAll('[data-math]').forEach(b=>b.addEventListener('click',()=>prepareMath(b.dataset.math==='visible')));
-mathEl('mathStart').addEventListener('click',startMath);
-mathEl('mathAgain').addEventListener('click',()=>prepareMath(mathVisible));
-mathEl('mathForm').addEventListener('submit',e=>{e.preventDefault();const value=mathEl('mathAnswer').value.trim();if(!/^\d+$/.test(value)){mathEl('mathAnswer').focus();return;}mathAnswers[mathIndex]=value;if(mathIndex===39)finishMath();else{mathIndex++;renderMath();}});
-mathEl('mathPrev').addEventListener('click',()=>{if(mathIndex>0){mathAnswers[mathIndex]=mathEl('mathAnswer').value.trim();mathIndex--;renderMath();}});
-mathEl('mathExit').addEventListener('click',()=>{if(confirm('Avbryta försöket? Tiden sparas först när alla 40 tal är klara.')){stopMathTimer();mathStarted=null;showScreen('home');}});
-document.addEventListener('visibilitychange',updateMathTimer);
-
-if("serviceWorker" in navigator){
-  window.addEventListener("load", function(){
-    navigator.serviceWorker.register("./sw.js").catch(function(){});
-  });
-}
-</script>
+    </section>
+  </main>
 </body>
 </html>
-

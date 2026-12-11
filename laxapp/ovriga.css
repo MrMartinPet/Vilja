@@ -1,0 +1,36 @@
+@font-face{font-family:Nunito;src:url(nunito-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-700.woff) format("woff");font-weight:700;font-display:swap}
+body{--sans:Nunito,system-ui,sans-serif;font-family:var(--sans);-webkit-font-smoothing:antialiased;background-color:#f9f8fe}
+button,a{touch-action:manipulation}
+header a{min-height:44px;display:inline-flex;align-items:center;font-size:.94rem;font-weight:700;text-decoration:none}
+body.klockan{--accent:#6546cb;--ink:#262341;--soft:#ece8fc}
+.klockan .back{font-size:2rem;color:#5739b2}
+body.medeltiden{--green:#264c47;--ink:#262341;--paper:#f9f8fe;--line:#e4e1ee}
+.medeltiden .brand span{background:url(brand.svg) center/contain no-repeat;color:transparent;width:36px}
+.medeltiden .brand{font-size:1.15rem;letter-spacing:-.03em}
+.medeltiden .tabs{background:#e8e4f6}
+.medeltiden .tabs a[aria-current=page]{background:#6644db}
+body.matteprov{color:#262341}
+.matteprov header a,.matteprov a{color:#5532b6}
+.matteprov .card{border-color:#e6e3ef;box-shadow:0 6px 26px #37236309}
+.matteprov button:not(.secondary):not([data-page]):not([data-choice]):not([data-adjust]){background:#6644db}
+.matteprov button.secondary{background:#eee9ff;color:#5233b5}
+.matteprov h1{letter-spacing:-.035em}
+.mathArt{background:url(amnen.webp) 0 100%/300% no-repeat;width:92px;aspect-ratio:1;float:right;margin:4px 0 12px 14px}
+body.djur{--ink:#262341;--border:#e6e3ef;--bg:#f9f8fe;--blue:#6042ce;--teal:#12725b;--tealDeep:#135952}
+.djur .backlink{font-size:.94rem;color:#5439af}
+.djur .topbrand{display:none}
+.djur .hero{isolation:isolate;border:0;background:linear-gradient(112deg,#ddf7eb,#effbed);min-height:0}
+.djur .hero::after{display:none}
+.djur .hero h1{font-weight:700;-webkit-text-stroke:.025em;letter-spacing:-.04em}
+.djur .hero p{font-size:1rem;color:#39594e}
+.djur .fox{background:url(amnen.webp) 50% 0/300% no-repeat;width:min(100%,230px);aspect-ratio:1;mix-blend-mode:multiply;place-self:center}
+.djur .heroButtons button{font-size:1rem;min-height:46px}
+@media(max-width:700px){
+  .djur .hero{grid-template-columns:1fr;padding:20px}
+  .djur .hero h1{font-size:clamp(1.45rem,6.8vw,2.2rem);margin-block:5px 16px}
+  .djur .fox{position:absolute;top:11px;right:13px;width:clamp(56px,18vw,83px)}
+  .djur .hero p{margin-block:22px 14px;max-width:100%}
+  .djur .heroButtons button{flex:1;padding:9px;font-size:.91rem}
+  .mathArt{width:63px}
+}

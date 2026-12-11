@@ -6,33 +6,30 @@
   <meta name="theme-color" content="#f0f5fb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Viljas biologiövningar om djur med faktagenomgångar, minneskort, quiz, sant/falskt, begreppsmatch och slutprov.">
-  <title>Djurens värld · Viljas appar</title>
+  <title>Djurens värld · Viljas läxapp</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./djur.css">
+<link rel="stylesheet" href="laxapp/ovriga.css">
 </head>
-<body>
+<body class="djur">
 <div class="app">
   <header class="topbar">
-    <a href="./viljas-appar.html" class="backlink" aria-label="Tillbaka till Viljas appar"><span aria-hidden="true">←</span> Viljas appar</a>
+    <a href="./viljas-appar.html" class="backlink" aria-label="Tillbaka till Viljas läxapp"><span aria-hidden="true">←</span> Viljas läxapp</a>
     <div class="topbrand"><span class="brandicon" aria-hidden="true">🦋</span> <span>Djurens värld</span></div>
     <span class="grade">BIOLOGI · PROVTRÄNING</span>
   </header>
   <section class="hero" aria-labelledby="heroTitle">
     <div class="heroCopy">
-      <div class="eyebrow"><span class="dot"></span> DITT NYA PLUGGÄVENTYR</div>
-      <h1 id="heroTitle">Bli expert på <em>djurens värld!</em></h1>
-      <p>Träna lite i taget, öva på det som känns svårt och visa vad du kan på slutprovet. Du klarar det här, Vilja! 💛</p>
+      <div class="eyebrow"><span class="dot"></span> Biologi · 9 kapitel</div>
+      <h1 id="heroTitle">Djurens värld</h1>
+      <p>Läs om djuren, öva på svåra frågor och testa dig på slutprovet.</p>
       <div class="heroButtons">
-        <button class="primary" data-nav="study">📖 Börja plugga <span aria-hidden="true">→</span></button>
-        <button class="secondary" data-nav="exam">🎓 Gör slutprovet</button>
+        <button class="primary" data-nav="study">Börja plugga</button>
+        <button class="secondary" data-nav="exam">Gör slutprovet</button>
       </div>
     </div>
-    <div class="heroArt" aria-hidden="true">
-      <span class="artOrbit orbitA">🐢</span><span class="artOrbit orbitB">🦉</span><span class="artOrbit orbitC">🐠</span><div class="artMain">🦋</div>
-      <span class="artStar">✦</span><span class="artStar two">✧</span>
-    </div>
-  </section>
-  <div class="stats" id="stats" aria-label="Dina framsteg"></div>
+    <div class="fox" aria-hidden="true"></div>
+  </section>  <div class="stats" id="stats" aria-label="Dina framsteg"></div>
   <nav id="navigation" class="tabs" aria-label="Välj övning">
     <button data-nav="home" class="active">🏠 Översikt</button>
     <button data-nav="study">📖 Lär dig</button>

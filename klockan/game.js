@@ -228,6 +228,9 @@ $('next').onclick = () => {
   if (++session.index < session.tasks.length) showTask();
   else {
     $('play').hidden = true; $('summary').hidden = false;
+    try {
+      localStorage.setItem('vilja-klockresultat-v1',JSON.stringify({solved:session.solved,total:session.tasks.length}));
+    } catch {}
     $('resultText').textContent = `Du löste ${session.solved} av ${session.tasks.length} frågor.`;
     $('retry').hidden = !session.missed.length;
   }

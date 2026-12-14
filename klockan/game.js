@@ -1,11 +1,14 @@
 'use strict';
 const T = ClockTime;
 const $ = id => document.getElementById(id);
+const clockProfile = Laxapp.getProfile();
+const clockSettingsKey = Laxapp.profileKey('vilja-clock-settings', clockProfile);
+const clockResultKey = Laxapp.profileKey('vilja-klockresultat-v1', clockProfile);
 const levels = [[0, 30], [0, 15, 30, 45], Array.from({length: 12}, (_, i) => i * 5), Array.from({length: 60}, (_, i) => i)];
 let time = 600, exploring = false, session, task, done = false, attempts = 0, assisted = false, drag;
 let hintShown = false;
 try {
-  const settings = JSON.parse(localStorage.getItem('vilja-clock-settings'));
+  const settings = Laxapp.read(clockSettingsKey, null);
   if (settings && ['mix', 'set', 'words', 'read'].includes(settings.mode)) $('mode').value = settings.mode;
   if (settings && [0, 1, 2, 3].includes(settings.level)) $('level').value = settings.level;
 } catch {}
@@ -228,9 +231,7 @@ $('next').onclick = () => {
   if (++session.index < session.tasks.length) showTask();
   else {
     $('play').hidden = true; $('summary').hidden = false;
-    try {
-      localStorage.setItem('vilja-klockresultat-v1',JSON.stringify({solved:session.solved,total:session.tasks.length}));
-    } catch {}
+    Laxapp.save(clockResultKey,{solved:session.solved,total:session.tasks.length});
     $('resultText').textContent = `Du löste ${session.solved} av ${session.tasks.length} frågor.`;
     $('retry').hidden = !session.missed.length;
   }
@@ -242,7 +243,7 @@ $('retry').onclick = () => start(shuffle(session.missed));
 $('settingsButton').onclick = () => $('settings').showModal();
 $('settings').addEventListener('close', () => {
   if ($('settings').returnValue !== 'apply') return;
-  try { localStorage.setItem('vilja-clock-settings', JSON.stringify({mode: $('mode').value, level: Number($('level').value)})); } catch {}
+  Laxapp.save(clockSettingsKey,{mode: $('mode').value, level: Number($('level').value)});
   if (exploring) render(); else showMode(false);
 });
 // Use the visible viewport so controls stay above a mobile software keyboard.

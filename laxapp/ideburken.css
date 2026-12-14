@@ -1,5 +1,3 @@
-/* The home page shows the jar alongside the featured lesson. */
-#feature[hidden] + .ideasLink { display:none }
 .ideasLink, .draw {
   background:linear-gradient(112deg,#fff1ce,#ffe4ee 85%);
   border:1px solid #f6dfdd;

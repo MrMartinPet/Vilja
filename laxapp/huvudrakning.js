@@ -13,8 +13,8 @@ const mathEl = id => document.getElementById(id);
 const mathSolution = q => q[2] === '+' ? q[0]+q[1] : q[0]-q[1];
 const mathTime = ms => {const seconds=Math.floor(ms/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 let mathVisible=false, mathIndex=0, mathAnswers=[], mathStarted=null, mathInterval=null;
-const mathHistoryKey='vilja-head-math-worksheet-v1';
-function readMathHistory(){try{const h=JSON.parse(localStorage.getItem(mathHistoryKey)||'[]');return Array.isArray(h)?h.filter(r=>Number.isFinite(r.ms)&&r.ms>=0&&Number.isInteger(r.score)&&r.score>=0&&r.score<=40):[];}catch(e){return [];}}
+let mathHistoryKey='vilja-head-math-worksheet-v1';
+function readMathHistory(){const h=Laxapp.read(mathHistoryKey,[]);return Array.isArray(h)?h.filter(r=>r&&Number.isFinite(r.ms)&&r.ms>=0&&Number.isInteger(r.score)&&r.score>=0&&r.score<=40):[];}
 function stopMathTimer(){clearInterval(mathInterval);mathInterval=null;}
 function prepareMath(visible){
   stopMathTimer();mathStarted=null;mathVisible=visible;
@@ -56,7 +56,7 @@ function finishMath(){
   mathEl('mathComparison').textContent=comparison.join(' ');
   mathEl('mathReview').replaceChildren();
   mathQuestions.forEach((q,i)=>{const solution=mathSolution(q),correct=Number(mathAnswers[i])===solution,row=document.createElement('div');row.className='mathReviewRow'+(correct?'':' wrong');row.textContent=(i+1)+'. '+q[0]+' '+q[2]+' '+q[1]+' = '+mathAnswers[i]+(correct?' ✓':' · Rätt svar: '+solution);mathEl('mathReview').appendChild(row);});
-  try{history.push({ms:elapsed,score:right,date:new Date().toISOString()});localStorage.setItem(mathHistoryKey,JSON.stringify(history));}catch(e){}
+  history.push({ms:elapsed,score:right,date:new Date().toISOString()});Laxapp.save(mathHistoryKey,history);
   mathEl('mathAnswer').blur();showScreen('mathDone');
 }
 document.querySelectorAll('[data-math]').forEach(b=>b.addEventListener('click',()=>prepareMath(b.dataset.math==='visible')));
@@ -66,9 +66,9 @@ mathEl('mathForm').addEventListener('submit',e=>{e.preventDefault();const value=
 mathEl('mathPrev').addEventListener('click',()=>{if(mathIndex>0){mathAnswers[mathIndex]=mathEl('mathAnswer').value.trim();mathIndex--;renderMath();}});
 mathEl('mathExit').addEventListener('click',()=>{if(confirm('Avbryta försöket? Tiden sparas först när alla 40 tal är klara.')){stopMathTimer();mathStarted=null;showScreen('home');}});
 document.addEventListener('visibilitychange',updateMathTimer);
-let mathReturn = '#hem';
+let mathReturn = '#gemensamt';
 document.addEventListener('click',event=>{
-  if (event.target.closest('a[href="#huvudrakning"]')) mathReturn = location.hash || '#hem';
+  if (event.target.closest('a[href="#huvudrakning"]')) mathReturn = location.hash || '#gemensamt';
 });
 function showScreen(id) {
   if(id==='home'){location.hash=mathReturn;return;}
@@ -76,6 +76,8 @@ function showScreen(id) {
   window.scrollTo(0,0);
 }
 function openMath(){
+  // Capture the chosen learner for this attempt; retries keep the same history.
+  mathHistoryKey=Laxapp.profileKey('vilja-head-math-worksheet-v1',Laxapp.getProfile());
   mathEl('home').hidden=true;
   document.querySelector('.masthead').hidden=true;
   mathEl('mental').hidden=false;

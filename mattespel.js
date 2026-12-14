@@ -1,7 +1,6 @@
 (function(){
   'use strict';
   const labels={easy:'Starta lugnt',mixed:'Rymdäventyr',doubles:'Dubbelstjärnor'};
-  const storageKey='vilja-star-math-v1';
   const shuffle=values=>{const copy=values.slice();for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
   function pool(level){
     const questions=[];
@@ -24,9 +23,10 @@
   }
   if(typeof module!=='undefined'&&module.exports)module.exports={pool,makeRound,choices};
   if(typeof document==='undefined')return;
+  const storageKey=Laxapp.profileKey('vilja-star-math-v1',Laxapp.getProfile());
   const el=id=>document.getElementById(id);
   let level='easy',questions=[],index=0,firstTry=0,attempted=false,solved=false,completed=false;
-  function total(){try{const n=Number(localStorage.getItem(storageKey));return Number.isSafeInteger(n)&&n>=0?n:0;}catch(e){return 0;}}
+  function total(){const n=Number(Laxapp.read(storageKey,0));return Number.isSafeInteger(n)&&n>=0?n:0;}
   function show(id){['setup','play','done'].forEach(key=>el(key).hidden=key!==id);window.scrollTo(0,0);}
   function setup(){show('setup');const n=total();el('record').textContent=n?'Du har klarat '+n+' rymduppdrag på den här enheten. ⭐':'Välj en planet för att börja.';}
   function start(selected){level=selected;questions=makeRound(level);index=0;firstTry=0;completed=false;show('play');render();}
@@ -57,7 +57,7 @@
     for(let row=0;row<2;row++){const frame=document.createElement('div');frame.className='frame';for(let i=0;i<10;i++){const n=row*10+i,dot=document.createElement('span');dot.className='dot'+(n<q.a?' first':n<q.a+q.b?' second':'');frame.appendChild(dot);}el('frames').appendChild(frame);}
   }
   function finish(){
-    if(completed)return;completed=true;try{localStorage.setItem(storageKey,String(total()+1));}catch(e){}
+    if(completed)return;completed=true;Laxapp.save(storageKey,total()+1);
     el('summary').textContent='10 av 10 tal lösta! '+(firstTry===10?'Alla rätt på första försöket. Fantastiskt!':firstTry+' rätt på första försöket. Du fortsatte och klarade alla!');show('done');el('again').focus();
   }
   document.querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>start(button.dataset.level)));

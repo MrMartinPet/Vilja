@@ -1,0 +1,59 @@
+/* One shared entry point, with a separate place for each child's schoolwork. */
+.headerInside{gap:20px}
+.tabs{margin:0}
+.brand{white-space:nowrap}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:27px}
+.areas a{display:flex;align-items:center;gap:14px;padding:16px 21px;border:1px solid var(--line);border-radius:21px;background:#fff;min-height:84px;transition:background .15s,border-color .15s,box-shadow .15s}
+.areas a>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.areas strong{font-size:1.16rem;line-height:1.25}
+.areas small{font-size:.875rem;line-height:1.3;color:var(--muted)}
+.areas [aria-current]{background:#f1edff;border-color:#967de5;box-shadow:0 0 0 1px #967de5}
+.areas [data-area=elma][aria-current]{background:#e8f7f2;border-color:#58aa92;box-shadow:0 0 0 1px #58aa92}
+.areaAvatar,.smallAvatar{display:grid;place-items:center;flex:none;border-radius:16px;width:47px;height:47px;font-size:1.5rem;font-weight:700;line-height:1}
+.areaAvatar.both{color:#6844d4;background:#e6ddff}
+.areaAvatar.vilja,.smallAvatar.vilja{color:#974870;background:#ffe5ef}
+.areaAvatar.elma,.smallAvatar.elma{color:#19775e;background:#d9f1e8}
+.areaAvatar .icon{width:26px;height:26px}
+.welcome{padding-bottom:10px}
+.welcome h1{font-size:clamp(1.7rem,3vw,2.4rem)}
+.welcomeText{color:var(--muted);margin:0 0 22px;font-size:1.0625rem}
+.learner{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin:0 0 21px;padding:13px 18px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.learnerLabel{font-weight:700;font-size:1rem}
+.learnerChoices{display:flex;gap:7px}
+.learnerChoices button{display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 13px 5px 7px;border:1px solid transparent;border-radius:13px;font-weight:700;color:var(--muted)}
+.learnerChoices [aria-pressed=true]{color:var(--deep);background:var(--tint);border-color:#d1c3fb}
+.smallAvatar{width:29px;height:29px;border-radius:9px;font-size:1rem}
+.learnerHint{margin-left:auto;color:var(--muted);font-size:.875rem}
+.ideasLink{margin-top:0;min-height:120px;padding-block:13px}
+.ideasLink img{width:98px;height:98px}
+.ideasOpen{font-size:1rem}
+.titleRow{margin-top:28px}
+.civic{width:72%;height:72%;stroke-width:3;color:#4e72bd}
+[data-id=democracy]{--wash:#e7effe;--tone:#3d62a5}
+.profileEmpty{display:flex;gap:28px;align-items:center;background:linear-gradient(115deg,#e9f8f2,#f4fbf7);border:1px solid #cce7dc;border-radius:28px;padding:36px 5%;min-height:245px}
+.emptyArt{width:112px;height:112px;font-size:3.3rem;border-radius:32px;transform:rotate(-7deg)}
+.profileEmpty h2{font-size:1.7rem;color:#1c5f4e}
+.profileEmpty p{color:#466a5f;max-width:31em;margin-top:13px}
+.profileEmpty .primary{margin-top:23px;background:#19775e;box-shadow:0 3px 0 #12503f}
+.sharedShortcut{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:20px;background:white;margin-top:24px;padding:18px 22px;color:var(--deep)}
+.sharedShortcut>.icon{width:30px;height:30px}
+.sharedShortcut>span{display:flex;flex-direction:column;gap:4px}
+.sharedShortcut strong{font-size:1.06rem}
+.sharedShortcut span span{font-size:.92rem;color:var(--muted)}
+.tile .heart{background:#ffffffb8}
+@media(hover:hover){.areas a:hover,.sharedShortcut:hover{border-color:#aa95e8;box-shadow:0 5px 14px #4c329e0b}.learnerChoices button:hover{background:#f6f2ff}}
+@media(max-width:940px){.headerInside{gap:12px}.tabs{margin:0 0 0 auto}.areas{gap:12px}.areas a{padding:14px 16px}.learnerHint{margin-left:0}}
+@media(max-width:720px){
+  .headerInside{gap:10px}.brand{font-size:1.24rem}.family{font-size:.875rem;padding-right:2px}.family span{display:block}
+  .areas{gap:9px;margin-top:18px}.areas a{padding:14px 5px 12px;flex-direction:column;text-align:center;gap:8px;border-radius:18px;min-height:110px}
+  .areas strong{font-size:1rem}.areas small{font-size:.875rem}.areas a>span:last-child{gap:4px}.areaAvatar{width:38px;height:38px;font-size:1.25rem;border-radius:12px}.areaAvatar .icon{width:23px;height:23px}
+  .welcome{padding:24px 0 8px;gap:10px}.welcome h1{font-size:1.72rem}.welcome #spark{display:none}.today{font-size:.875rem}.today .icon{display:none}
+  .welcomeText{font-size:1rem;line-height:1.4;margin-bottom:18px;max-width:33em}
+  .learner{padding:11px 13px;gap:8px 11px;margin-bottom:16px}.learnerHint{flex-basis:100%;margin-top:0}.learnerChoices{margin-left:auto}.learnerChoices button{padding-right:10px}
+  .ideasLink{padding:14px 13px;gap:12px;min-height:126px}.ideasLink img{width:70px;height:70px}.ideasLink strong{font-size:1.22rem}.ideasLink strong+span{font-size:.95rem;line-height:1.4}.ideasOpen{display:none}
+  .titleRow{margin:23px 0 14px}.titleRow h2{font-size:1.4rem}#filters{width:100%;flex-wrap:wrap}#filters button{flex:0 1 auto;min-width:62px;padding:9px 16px;font-size:.95rem}
+  .profileEmpty{padding:24px 21px;gap:19px;align-items:flex-start}.profileEmpty .emptyArt{width:56px;height:62px;font-size:2rem;border-radius:18px;margin-top:2px}.profileEmpty h2{font-size:1.4rem}.profileEmpty p{font-size:1rem;margin-top:11px}.profileEmpty .primary{margin-top:20px;padding:12px 15px}
+  .sharedShortcut{padding:16px 17px}.sharedShortcut span span{font-size:.9rem}.tabs{margin:0}
+}
+@media(max-width:430px){.welcome{align-items:flex-start;flex-direction:column;gap:6px}.today{font-size:.875rem}.profileEmpty{flex-direction:column;gap:19px}.profileEmpty .primary{width:100%}.areas{gap:8px}.headerInside .brand{gap:6px}.headerInside .brand img{width:31px;height:31px}.family{gap:4px}}
+@media(max-width:375px){.family span{display:none}.areas strong{font-size:.95rem}}

@@ -1,4 +1,4 @@
-const CACHE="vilja-portal-v43";
+const CACHE="vilja-portal-v44";
 const SPOTMASTER_BILDER = [
   "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
   "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
@@ -6,34 +6,37 @@ const SPOTMASTER_BILDER = [
   "ta-isar", "tom-rentank"
 ];
 const ASSETS=[
+ "./familj.html",
+ "./laxapp/familj.css?v=familj-20261214-2",
+ "./demokrati.html", "./democracy.js", "./democracy-data.js",
  "./ideburken.html",
  "./laxapp/ideburken.svg",
- "./laxapp/ideburken.css",
+ "./laxapp/ideburken.css?v=familj-20261214",
  "./laxapp/ideburken.js",
  "./laxapp/amnen.webp",
  "./laxapp/bas.css",
  "./laxapp/brand.svg",
  "./laxapp/hem.css",
- "./laxapp/hem.js",
- "./laxapp/huvudrakning.js",
+ "./laxapp/hem.js?v=familj-20261214",
+ "./laxapp/huvudrakning.js?v=familj-20261214",
  "./laxapp/mallorca.js",
  "./laxapp/mallorca.webp",
- "./laxapp/minne.js",
+ "./laxapp/minne.js?v=familj-20261214",
  "./laxapp/nunito-400.woff",
  "./laxapp/nunito-700.woff",
  "./laxapp/ova.css",
  "./laxapp/ovriga.css",
- "./begrepp.html?mode=flash", "./begrepp.html?mode=spell", "./klockan/game.js?v=clock-20261211",
+ "./begrepp.html?mode=flash", "./begrepp.html?mode=spell",
  "./spotmaster/","./spotmaster/index.html","./spotmaster/guide.js","./spotmaster/stil.css",
  ...SPOTMASTER_BILDER.map(namn => "./spotmaster/bilder/" + namn + ".webp"),
  "./","./index.html","./viljas-appar.html","./mallorca-minne.html","./audio/mallorca-story.mp3","./engelska-skyltar.html","./begrepp.html",
  "./resa/","./resa/index.html","./resa/style.css","./resa/app.js","./resa/plan.json",
- "./klockan/","./klockan/index.html","./klockan/style.css","./klockan/time.js","./klockan/game.js",
+ "./klockan/","./klockan/index.html","./klockan/style.css","./klockan/time.js","./klockan/game.js?v=familj-20261214",
  "./ponnyforsvaret/","./ponnyforsvaret/index.html","./ponnyforsvaret/game.css","./ponnyforsvaret/game.js",
  "./matteprov.html","./matteprov.css","./matteprov.js","./manifest.json",
  "./medeltiden/","./medeltiden/index.html","./medeltiden/stil.css","./medeltiden/app.js","./medeltiden/motor.js","./medeltiden/innehall.js","./medeltiden/hamn.webp",
  "./djur.html","./djur.css","./djur-data.js","./djur.js",
- "./mattespel.html","./mattespel.js",
+ "./mattespel.html","./mattespel.js?v=familj-20261214",
  "./icon-192.png","./icon-512.png"
 ];
 
@@ -67,7 +70,13 @@ self.addEventListener("fetch",e=>{
  const travelAsset=/\/resa\/(plan\.json|app\.js|style\.css)$/.test(url.pathname);
  if(r.mode==="navigate"||travelAsset){
   e.respondWith(fetch(r).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(r,copy)).catch(()=>{});}return response;})
-   .catch(()=>caches.match(r).then(cached=>cached||caches.match("./index.html"))));
+   .catch(async()=>{
+     const cached=await caches.match(r);
+     if(cached)return cached;
+     // A learner changes saved results, not the HTML file needed offline.
+     const withoutProfile=new URL(r.url);withoutProfile.searchParams.delete("profil");
+     return await caches.match(withoutProfile.href) || await caches.match("./index.html");
+   }));
   return;
  }
  e.respondWith(caches.match(r).then(cached=>cached||fetch(r)));

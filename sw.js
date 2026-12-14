@@ -1,4 +1,4 @@
-const CACHE="vilja-portal-v42";
+const CACHE="vilja-portal-v43";
 const SPOTMASTER_BILDER = [
   "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
   "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
@@ -6,6 +6,10 @@ const SPOTMASTER_BILDER = [
   "ta-isar", "tom-rentank"
 ];
 const ASSETS=[
+ "./ideburken.html",
+ "./laxapp/ideburken.svg",
+ "./laxapp/ideburken.css",
+ "./laxapp/ideburken.js",
  "./laxapp/amnen.webp",
  "./laxapp/bas.css",
  "./laxapp/brand.svg",

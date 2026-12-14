@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f9f8fe">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Idéburken · Viljas läxapp</title>
+  <link rel="icon" href="laxapp/ideburken.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="laxapp/nunito-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="laxapp/bas.css">
+  <link rel="stylesheet" href="laxapp/ideburken.css">
+  <script defer src="laxapp/minne.js"></script>
+  <script defer src="laxapp/ideburken.js"></script>
+</head>
+<body class="ideasPage">
+  <header>
+    <div class="ideasWrap">
+      <a class="backLink" href="viljas-appar.html">Till läxappen</a>
+      <h1>Idéburken</h1>
+    </div>
+  </header>
+  <main class="ideasWrap">
+    <section class="draw" aria-label="Dra en idé ur burken" hidden>
+      <img src="laxapp/ideburken.svg" width="200" height="200" alt="">
+      <div class="slip" role="status" aria-atomic="true">
+        <p id="category"></p>
+        <h2 id="idea"></h2>
+        <p id="tip"></p>
+      </div>
+      <button class="primary" id="draw" type="button">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2.5c5.5 0 7.5 12 13 12H21m-3-3 3 3-3 3M3 18h2.5c2.2 0 3.6-1.6 4.7-3.3M14 9c1.2-1.6 2.4-3 4.5-3H21m-3-3 3 3-3 3"/></svg>
+        Dra en ny lapp
+      </button>
+    </section>
+    <div class="ideasHeading">
+      <h2>Alla 50 idéer</h2>
+      <button type="button" class="toggleAll" hidden>Visa alla</button>
+    </div>
+    <div class="ideasGrid">
+      <details class="creative" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2.5 0 2.1-2.2 1.6-3.2-.7-1.4.3-2.8 1.9-2.8H17c7.4 0 4.3-12-5-12Z"/><path d="M7 13h.1M9 8.5h.1m3.9-1h.1m3.4 3h.1" stroke-width="3"/></svg>
+          <span>Var kreativ</span>
+        </summary>
+        <ul>
+          <li>Rita din drömhäst.</li>
+          <li>Designa ditt eget stall.</li>
+          <li>Gör ett eget armband.</li>
+          <li>Måla en tavla till ditt rum.</li>
+          <li>Skriv en egen bok.</li>
+          <li>Gör ett fotoalbum.</li>
+          <li>Bygg ett miniatyrstall av kartong.</li>
+          <li>Designa egna ridkläder.</li>
+        </ul>
+      </details>
+      <details class="horses" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h5v2c-4 6-2 12 3 12s7-6 3-12V3h5v2c5 9 0 16-8 16S-1 14 4 5Z"/><path d="M5 10h.1m13.9 0h.1M6.5 16h.1m10.9 0h.1"/></svg>
+          <span>Hästar</span>
+        </summary>
+        <ul>
+          <li>Träna på att fläta man.</li>
+          <li>Bygg en käpphästbana.</li>
+          <li>Putsa ridstövlarna.</li>
+          <li>Lär dig fem nya hästraser.</li>
+          <li>Gör namnskyltar till hästarna.</li>
+          <li>Planera en egen hopptävling.</li>
+          <li>Gör en faktabok om Ettan, Svante och Lovisa.</li>
+        </ul>
+      </details>
+      <details class="outside" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 6 9h3l-5 6h3l-4 4h18l-4-4h3l-5-6h3ZM12 19v3"/></svg>
+          <span>Utomhus</span>
+        </summary>
+        <ul>
+          <li>Gå på en fotopromenad.</li>
+          <li>Bygg en koja.</li>
+          <li>Gör en hinderbana.</li>
+          <li>Cykla en runda.</li>
+          <li>Ordna en skattjakt för Elma och Dante.</li>
+          <li>Träna på att stå på händer.</li>
+          <li>Gör en naturbingo.</li>
+        </ul>
+      </details>
+      <details class="home" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/></svg>
+          <span>Hemma</span>
+        </summary>
+        <ul>
+          <li>Baka chokladbollar.</li>
+          <li>Möblera om i ditt rum.</li>
+          <li>Gör en egen smoothie.</li>
+          <li>Prova en ny frisyr.</li>
+          <li>Ordna ett hemmaspa.</li>
+          <li>Läs en bok.</li>
+          <li>Lägg ett pussel.</li>
+          <li>Rensa och organisera garderoben.</li>
+          <li>Gör en överraskning till mamma eller pappa.</li>
+        </ul>
+      </details>
+      <details class="projects" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M12 6q.5 3.5 4 4-3.5.5-4 4-.5-3.5-4-4 3.5-.5 4-4Z"/></svg>
+          <span>Roliga projekt</span>
+        </summary>
+        <ul>
+          <li id="appIdea"><strong>Skissa på en app du vill göra!</strong> <span>Rita hur den ska se ut och vad knapparna ska göra. Sen bygger vi den tillsammans!</span></li>
+          <li>Spela in en egen film.</li>
+          <li>Gör en musikvideo.</li>
+          <li>Lär dig en dans.</li>
+          <li>Skapa ett eget brädspel.</li>
+          <li>Gör en frågesport till familjen.</li>
+          <li>Lär dig ett trolleritrick.</li>
+          <li>Starta en egen restaurang hemma.</li>
+          <li>Gör en tidning om familjen.</li>
+          <li>Lär dig tio nya engelska ord.</li>
+          <li>Planera vad du vill göra på Filippinerna.</li>
+        </ul>
+      </details>
+      <details class="siblings" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.7S2.1 14.5 2.1 8.6A5.4 5.4 0 0 1 12 5.7a5.4 5.4 0 0 1 9.9 2.9c0 5.9-9.9 12.1-9.9 12.1Z"/></svg>
+          <span>Med syskonen</span>
+        </summary>
+        <ul>
+          <li>Lek hotell.</li>
+          <li>Bygg en filtkoja.</li>
+          <li>Ordna en talangjakt.</li>
+          <li>Spela kort.</li>
+          <li>Lek kurragömma.</li>
+          <li>Gör en femkamp.</li>
+          <li>Ha en ritartävling.</li>
+          <li>Ordna ett eget disco.</li>
+        </ul>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

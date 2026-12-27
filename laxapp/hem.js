@@ -11,6 +11,7 @@
     ['test','vilja','matte','Matte','Matteprov','11 frågor','matteprov.html'],
     ['democracy','vilja','so','Samhällskunskap','Demokrati','Begrepp och provträning','demokrati.html'],
     ['pony','vilja','spel','Strategispel','Vilja & Vildponnyerna','10 banor','ponnyforsvaret/'],
+    ...['vilja','elma'].map(child=>['momo',child,'spel','Skräckspel','Momo · Spökhuset','3 banor i 3D','momo/?profil='+child]),
     ['mental','gemensamt','matte','Matte','Huvudräkning','40 tal med timer','#huvudrakning'],
     ['clock','gemensamt','matte','Matte','Klockmästaren','Analog och digital tid','klockan/'],
     ['stars','gemensamt','spel','Mattespel','Stjärnjakten','Addition i tre nivåer','mattespel.html']
@@ -47,6 +48,8 @@
       const stars=asArray(read('vilja-pony-defense-v1',{}).stars).reduce((n,x)=>n+num(x,3),0);
       if(stars) add('pony',stars,30,`${stars} av 30 stjärnor`);
     }
+    const cleared=num(read(profileKey('vilja-momo-klara-v1'),0),3);
+    if(cleared) add('momo',cleared,3,cleared===3 ? 'Alla 3 banor klara' : 'Fortsätt på bana '+(cleared+1));
     const last=asArray(read(profileKey('vilja-head-math-worksheet-v1'),[])).filter(r=>r && Number.isInteger(r.score)).at(-1);
     if(last) add('mental',last.score,40,`Senast · ${num(last.score,40)} av 40 rätt`);
     const clock=read(profileKey('vilja-klockresultat-v1'),{}), total=num(clock.total,100);
@@ -67,11 +70,11 @@
     const data=progress();
     favorites=new Set(asArray(read(favoriteKey(),[])));
     const home=tab==='hem', records=tab==='framsteg', common=area==='gemensamt';
-    const personalEmpty=area==='elma' && home, featured=area==='vilja' && home && filter==='alla', name=profileName();
+    const personalEmpty=home && !common && !exercises.some(ex=>ex.area===area), featured=area==='vilja' && home && filter==='alla', name=profileName();
     document.body.dataset.area=area;
     byId('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
     byId('heading').textContent=home ? common ? 'Gemensamma appar' : `Hej ${name}!` : records ? `${name}s framsteg` : `${name}s favoriter`;
-    byId('intro').textContent=home ? common ? 'Öva, spela och hitta på något kul – för er båda.' : 'Här finns din egen plats för läxor, prov och personliga appar.' : common ? `Här visas ${name}s ${records?'framsteg':'favoriter'} i de gemensamma apparna.` : `Dina egna och gemensamma appar, samlade för ${name}.`;
+    byId('intro').textContent=home ? common ? 'Öva, spela och hitta på något kul – för er båda.' : 'Här hittar du dina läxor, prov och spel.' : common ? `Här visas ${name}s ${records?'framsteg':'favoriter'} i de gemensamma apparna.` : `Dina egna och gemensamma appar, samlade för ${name}.`;
     byId('spark').toggleAttribute('hidden',!home);
     byId('learner').hidden=!common;
     byId('learnerHint').textContent=`Dina framsteg sparas för ${name}.`;
@@ -105,7 +108,7 @@
     byId('empty').hidden=visible.length!==0;
     byId('emptyTitle').textContent=home ? 'Inga appar i den här kategorin' : 'Vilka appar gillar du mest?';
     byId('emptyText').textContent=home ? 'Välj Alla för att se apparna i den här fliken.' : 'Tryck på hjärtat vid en app så hamnar den bland dina favoriter.';
-    byId('emptyAction').href=area==='elma' ? '#gemensamt' : routeHash();
+    byId('emptyAction').href=routeHash();
     byId('emptyAction').textContent=home ? 'Visa alla appar' : 'Välj appar';
   }
   function route(){
@@ -119,7 +122,7 @@
     tab=['favoriter','framsteg'].includes(target[1]) ? target[1] : 'hem';
     filter=['sprak','matte','spel','so'].includes(target[1]) ? target[1] : 'alla';
     if(area!=='gemensamt' && getProfile()!==area)byId('saveWarning').hidden=setProfile(area);
-    if(area==='elma' || !exercises.some(ex=>ex.area===area && ex.group===filter))filter='alla';
+    if(!exercises.some(ex=>ex.area===area && ex.group===filter))filter='alla';
     const canonical=new URL(location.href);canonical.hash=routeHash(tab,filter);
     if(canonical.searchParams.has('profil'))canonical.searchParams.set('profil',getProfile());
     if(canonical.href!==location.href)history.replaceState(null,'',canonical);

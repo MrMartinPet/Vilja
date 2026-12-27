@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#131b1b">
+<title>Momo · Spökhuset</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Momo">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<script src="../laxapp/minne.js?v=familj-20261214"></script>
+<script>
+ const gameManifest=document.createElement('link');
+ gameManifest.rel='manifest';
+ gameManifest.href='./manifest-'+Laxapp.getProfile()+'.json';
+ document.head.append(gameManifest);
+</script>
+<link rel="stylesheet" href="./momo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="game" aria-label="Momo, spökhuset i 3D">
+ <div id="world"></div>
+ <audio id="ambience" src="./ambience.m4a" preload="auto" loop></audio>
+ <audio id="scream" src="./scream-lunge-v2.m4a" preload="auto"></audio>
+ <div id="shade" aria-hidden="true"></div>
+ <header id="top">
+  <a class="back" href="../">‹ Appar</a>
+  <script>
+   const homeLink=document.querySelector('.back');
+   homeLink.href='../#'+Laxapp.getProfile();
+   homeLink.textContent=Laxapp.getProfile()==='elma' ? '‹ Elmas appar' : '‹ Viljas appar';
+  </script>
+  <div class="brand">MOMO<span>SPÖKHUSET</span></div>
+  <div class="top-actions"><button id="fullscreen" type="button" aria-label="Helskärm" hidden>⛶</button><button id="sound" type="button" aria-label="Spelljud" aria-pressed="true" hidden>Ljud på</button><button id="pause" aria-label="Pausa spelet" hidden>Ⅱ</button></div>
+ </header>
+ <section id="hud" aria-label="Spelstatus" hidden>
+  <div class="status"><span>BANA</span><strong id="stage">1 / 3</strong></div>
+  <div class="status"><span>LIV</span><strong id="life">1</strong></div>
+  <div class="status"><span>NYCKLAR</span><strong id="keys">0 / 3</strong></div>
+  <div class="status"><span>MYNT</span><strong id="coins">0</strong></div>
+ </section>
+ <div id="aim" hidden aria-hidden="true"></div>
+ <div id="hitmark" hidden aria-hidden="true">×</div>
+ <div id="notice" role="status"></div>
+ <div id="interaction" hidden><button id="use" type="button">Interagera</button></div>
+ <section id="kit" aria-label="Utrustning" hidden>
+  <button id="lamp" aria-label="Tänd eller släck ficklampan" aria-pressed="true">Lampa</button>
+  <button id="swap" aria-label="Byt utrustning"><span id="equipped">Skumblaster</span><b id="ammo">8 / 24</b></button>
+  <button id="reload" aria-label="Ladda om">Ladda om</button>
+ </section>
+ <div id="touch" hidden>
+  <div id="stick" aria-hidden="true"><i id="thumb"></i></div>
+  <button id="jump" type="button" aria-label="Hoppa">↑</button>
+  <button id="run" type="button" aria-label="Lås löpning" aria-pressed="false">Spring</button>
+ </div>
+ <section id="gate" class="overlay">
+  <div class="landing">
+   <div class="eyebrow">MOMO · TRE BANOR</div>
+   <h1>Spökhuset</h1>
+   <p>Tre nycklar öppnar varje grind. Tre banor. Ett liv per försök.</p>
+   <button class="primary" id="start">Gå in</button>
+   <p class="controls" id="controls">Vänster tumme går. Svep för att sikta. Tryck på spelvyn för att skjuta.</p>
+  </div>
+ </section>
+ <section id="dialog" class="overlay overlay-dark" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+  <div class="dialog"><h2 id="dialogTitle"></h2><div id="dialogBody"></div></div>
+ </section>
+ <section id="rotate" class="overlay overlay-dark" aria-labelledby="rotateTitle" hidden>
+  <div class="dialog">
+   <div class="rotate-icon" aria-hidden="true">↻</div>
+   <h2 id="rotateTitle">Vrid telefonen</h2>
+   <p>Spela Momo i liggande läge.</p>
+  </div>
+ </section>
+ <div id="scare" role="img" aria-label="Momos ansikte i närbild" hidden>
+  <img src="./momo-scare.webp" alt="">
+  <div class="scare-blood" aria-hidden="true"></div>
+ </div>
+</main>
+<script type="module" src="./game.js"></script>
+</body></html>

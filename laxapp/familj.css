@@ -29,6 +29,8 @@
 .ideasOpen{font-size:1rem}
 .titleRow{margin-top:28px}
 .civic{width:72%;height:72%;stroke-width:3;color:#4e72bd}
+[data-id=momo]{--wash:#ede5ff;--tone:#6842a2}
+.picture .art[data-img=momo]{--art:100%;border-radius:inherit;background:url(../momo/icon-192.png) center/cover no-repeat;mix-blend-mode:normal}
 [data-id=democracy]{--wash:#e7effe;--tone:#3d62a5}
 .profileEmpty{display:flex;gap:28px;align-items:center;background:linear-gradient(115deg,#e9f8f2,#f4fbf7);border:1px solid #cce7dc;border-radius:28px;padding:36px 5%;min-height:245px}
 .emptyArt{width:112px;height:112px;font-size:3.3rem;border-radius:32px;transform:rotate(-7deg)}

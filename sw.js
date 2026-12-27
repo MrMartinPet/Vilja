@@ -1,13 +1,23 @@
-const CACHE="vilja-portal-v44";
+const CACHE="vilja-portal-v45";
 const SPOTMASTER_BILDER = [
   "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
   "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
   "slangkrok", "spreja", "spreja-ur", "starta", "sug-upp",
   "ta-isar", "tom-rentank"
 ];
+const MOMO=[
+ "", "index.html", "momo.css", "game.js", "layout.js", "scene.js",
+ "manifest-vilja.json", "manifest-elma.json", "icon-192.png", "icon-512.png",
+ "vendor/three.module.js", "vendor/three.core.js", "vendor/loaders/GLTFLoader.js",
+ "vendor/utils/BufferGeometryUtils.js", "renderers/SVGRenderer.js", "renderers/Projector.js",
+ "momo-character.glb", "momo-character-compat.glb", "momo-scare.webp",
+ "ambience.m4a", "scream-lunge-v2.m4a", "momo-whisper.m4a",
+ "voice-ester.m4a", "voice-merchant.m4a", "voice-noel.m4a", "voice-tam.m4a"
+];
 const ASSETS=[
+ ...MOMO.map(path=>"./momo/"+path),
  "./familj.html",
- "./laxapp/familj.css?v=familj-20261214-2",
+ "./laxapp/familj.css?v=momo-20261227",
  "./demokrati.html", "./democracy.js", "./democracy-data.js",
  "./ideburken.html",
  "./laxapp/ideburken.svg",
@@ -17,7 +27,7 @@ const ASSETS=[
  "./laxapp/bas.css",
  "./laxapp/brand.svg",
  "./laxapp/hem.css",
- "./laxapp/hem.js?v=familj-20261214",
+ "./laxapp/hem.js?v=momo-20261227",
  "./laxapp/huvudrakning.js?v=familj-20261214",
  "./laxapp/mallorca.js",
  "./laxapp/mallorca.webp",
@@ -58,7 +68,7 @@ async function narration(request,range) {
   const data=await full.blob(),start=Number(bytes[1]),end=bytes[2]?Math.min(Number(bytes[2]),data.size-1):data.size-1;
   if(start>end)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${data.size}`}});
   return new Response(data.slice(start,end+1),{status:206,headers:{
-    'Accept-Ranges':'bytes','Content-Type':'audio/mpeg','Content-Length':String(end-start+1),
+    'Accept-Ranges':'bytes','Content-Type':new URL(request.url).pathname.endsWith('.m4a')?'audio/mp4':'audio/mpeg','Content-Length':String(end-start+1),
     'Content-Range':`bytes ${start}-${end}/${data.size}`
   }});
 }
@@ -66,7 +76,7 @@ self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;
  const url=new URL(r.url);if(url.origin!==self.location.origin)return;
  const range=r.headers.get('range');
- if(range && url.pathname.endsWith('/audio/mallorca-story.mp3')){e.respondWith(narration(r,range));return;}
+ if(range && (url.pathname.endsWith('/audio/mallorca-story.mp3') || /\/momo\/[^/]+\.m4a$/.test(url.pathname))){e.respondWith(narration(r,range));return;}
  const travelAsset=/\/resa\/(plan\.json|app\.js|style\.css)$/.test(url.pathname);
  if(r.mode==="navigate"||travelAsset){
   e.respondWith(fetch(r).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(r,copy)).catch(()=>{});}return response;})

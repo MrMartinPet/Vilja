@@ -24,10 +24,31 @@ const merchant={id:'merchant',name:'Butiksvärden',line:'Välkommen till Nattbut
 const momo={x:0,z:0,y:0,model:world.momo(),active:false};
 const player={...SPAWN,pitch:0,lift:0};
 const checkpointKey=Laxapp.profileKey('vilja-momo-klara-v1');
-let level=0, unlocked=0, verticalSpeed=0, grounded=true, jumpUntil=-1;
-const cleared=Laxapp.read(checkpointKey,0);
-unlocked=clamp(Number.isInteger(cleared)?cleared:0,0,LEVELS.length-1);
-if(unlocked>0)ui.start.textContent='Fortsätt · Bana '+(unlocked+1);
+let level=0, verticalSpeed=0, grounded=true, jumpUntil=-1;
+// The checkpoint counts completed stages. LEVELS.length is a win, never an index.
+function readCleared(){
+ const value=Laxapp.read(checkpointKey,0);
+ return Number.isInteger(value)?clamp(value,0,LEVELS.length):0;
+}
+function showMenu(){
+ const cleared=readCleared(), won=cleared===LEVELS.length;
+ $('playerName').textContent='Momo · '+(Laxapp.getProfile()==='elma'?'Elma':'Vilja');
+ $('menuStatus').textContent=won ? 'Alla '+LEVELS.length+' banor klara! Du tog dig ut.' :
+  'Tre nycklar öppnar varje grind. Ett liv per försök.';
+ ui.start.textContent=won?'Spela från början':cleared?'Fortsätt · Bana '+(cleared+1):'Gå in';
+ ui.start.disabled=false;
+ $('levels').replaceChildren(...LEVELS.map(({name},index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.disabled=index>cleared;
+  const title=document.createElement('span'), status=document.createElement('small');
+  title.textContent='Bana '+(index+1)+' · '+name;
+  status.textContent=button.disabled?'Låst':index<cleared?'✓ Klar':'Spela';
+  button.append(title,status);
+  button.addEventListener('click',()=>start(index));
+  return button;
+ }));
+}
 const stage=()=>LEVELS[level];
 const keys=new Set(), joystick={x:0,y:0};
 const momoVoiceUrl='./momo-whisper.m4a';
@@ -75,8 +96,8 @@ function syncLayout(){
  ui.rotate.hidden=!portrait||state==='scare';
  ui.touch.hidden=!touchMode||!canPlay();
  ui.fullscreen.hidden=state==='gate'||!document.fullscreenEnabled||!touchMode||portrait;
- ui.controls.textContent=touchMode?'Vänster tumme går. Svep till höger för att titta, tryck där för att skjuta. ↑ hoppar. För spaken längst fram för att springa.':
-  'Pilar eller WASD för att gå. Musen styr siktet. Klick eller X skjuter. Mellanslag hoppar, E interagerar och Shift springer.';
+ ui.controls.textContent=touchMode?'Gå med vänster tumme. Svep med höger för att sikta och tryck för att skjuta. Hoppa med pilen.':
+  'Gå med WASD eller piltangenterna. Sikta med musen och klicka för att skjuta. Hoppa med mellanslag, använd E för att interagera och Shift för att springa.';
 }
 function tone(frequency,seconds,gain=.12,kind='sine',end=frequency){
  if(!soundOn||!audio||audio.state!=='running')return;
@@ -184,6 +205,7 @@ function updateHud(){
  ui.lamp.setAttribute('aria-pressed',String(lampOn));
 }
 function start(index=level){
+ if(!Number.isInteger(index)||index<0||index>=LEVELS.length||index>readCleared())return;
  level=index;
  selectLevel(level);
  world.showLevel(level);
@@ -194,7 +216,7 @@ function start(index=level){
  clearTimeout(scareTimer);ui.scare.hidden=true;
  scream.pause();scream.currentTime=0;
  if(document.pointerLockElement)document.exitPointerLock?.();
- Object.assign(player,stage().spawn,{pitch:0,lift:0});time=0;verticalSpeed=0;grounded=true;jumpUntil=-1;coins=8;found=0;lampOn=true;ui.life.textContent='1';
+ Object.assign(player,stage().spawn,{pitch:index===0?.194:0,lift:0});time=0;verticalSpeed=0;grounded=true;jumpUntil=-1;coins=8;found=0;lampOn=true;ui.life.textContent='1';
  pockets={foam:{rounds:8,reserve:24}};equipment='foam';lastFire=-5;recoil=0;
  noticeUntil=0;lastDrink=-200;lampBoostUntil=0;nextSpawn=stage().delay;nextVoice=Infinity;voiceStarted=-Infinity;
  lastStep=0;hitmarkUntil=0;lastHeartbeat=0;ui.hitmark.hidden=true;world.resetShots();help=null;climb=null;runLocked=false;clearControls();
@@ -229,10 +251,8 @@ function pause(){
 }
 function openGate(){
  const next=level+1;
- if(next>unlocked){
-  unlocked=Math.min(next,LEVELS.length-1);
-  Laxapp.save(checkpointKey,next);
- }
+ // Another tab may already have completed more stages.
+ if(next>readCleared())Laxapp.save(checkpointKey,next);
  if(next===LEVELS.length){
   dialog('won','Du tog dig ut','Du klarade alla tre banorna.',
    [['Spela från början',()=>start(0),true],['Till huvudmenyn',()=>location.reload()]]);
@@ -542,7 +562,7 @@ function loop(now){
  const momoSpeaking=state==='play'&&soundOn&&whisperAge>0&&whisperAge<(voiceBuffer?.duration||momoAudio.duration||3);
  world.actorPose(momo,time,momo.stunned>time?1:0,momoSpeaking?whisperAge:0);
  const preview=state==='gate';
- const point=preview?{x:3.6,z:22.5,y:.71,yaw:.16,pitch:.05}:player;
+ const point=preview?{x:2.9,z:17.2,y:.12,yaw:.53,pitch:.185}:player;
  world.draw({player:point,time:animated,moving,lampOn,lampBoost:lampBoostUntil>time,backup:time-lastDrink<120,
   equipment:loadout[equipment].view??equipment,recoil,keys:found,preview,shotTime:time});
  requestAnimationFrame(loop);
@@ -661,6 +681,14 @@ ui.use.addEventListener('click',act);
 ui.swap.addEventListener('click',cycleTools);
 ui.reload.addEventListener('click',reload);
 ui.lamp.addEventListener('click',()=>{lampOn=!lampOn;updateHud();});
-ui.start.addEventListener('click',()=>start(unlocked));
+ui.start.addEventListener('click',()=>{
+ const cleared=readCleared();
+ start(cleared===LEVELS.length?0:cleared);
+});
+window.addEventListener('storage',event=>{
+ if(state==='gate' && (event.key===checkpointKey || event.key===null))showMenu();
+});
+window.addEventListener('pageshow',event=>{if(event.persisted && state==='gate')showMenu();});
+showMenu();
 syncLayout();
 requestAnimationFrame(loop);

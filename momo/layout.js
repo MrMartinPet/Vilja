@@ -105,6 +105,10 @@ vert(24,-12.2,-5.6,0,hedge,2.2);
 horiz(24,25.1,-9.1,0,hedge,2.2);
 vert(16.7,-3.3,1.6,0,hedge,2.2);
 
+// The trunks are solid at eye level. Use the same bounds for navigation,
+// line of sight, movement and shots. The original view gets matching trunks.
+export const OAKS=[[-5.45,7.65],[6.2,7.35]];
+for(const [x,z] of OAKS)WALLS.push({x1:x-.27,x2:x+.27,z1:z-.27,z2:z+.27,level:0,kind:'fixture',height:4});
 const baseWalls=[...WALLS];
 const wall=(x1,x2,z1,z2,height=3.1)=>({x1,x2,z1,z2,height,level:0,kind:'brick'});
 const key=(id,x,z,label,y=0)=>({id,x,y,z,label});

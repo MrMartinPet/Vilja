@@ -17,8 +17,12 @@
  gameManifest.href='./manifest-'+Laxapp.getProfile()+'.json';
  document.head.append(gameManifest);
 </script>
-<link rel="stylesheet" href="./momo.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="stylesheet" href="./momo.css?v=mansken-1">
+<script type="importmap">{"imports":{
+ "three":"./vendor/three.module.js",
+ "./scene.js":"./scene.js?v=mansken-1",
+ "./layout.js":"./layout.js?v=mansken-1"
+}}</script>
 </head>
 <body>
 <main id="game" aria-label="Momo, spökhuset i 3D">
@@ -34,7 +38,11 @@
    homeLink.textContent=Laxapp.getProfile()==='elma' ? '‹ Elmas appar' : '‹ Viljas appar';
   </script>
   <div class="brand">MOMO<span>SPÖKHUSET</span></div>
-  <div class="top-actions"><button id="fullscreen" type="button" aria-label="Helskärm" hidden>⛶</button><button id="sound" type="button" aria-label="Spelljud" aria-pressed="true" hidden>Ljud på</button><button id="pause" aria-label="Pausa spelet" hidden>Ⅱ</button></div>
+  <div class="top-actions">
+   <button type="button" id="look" aria-label="Månsken på bana ett" aria-pressed="true" hidden>Månsken</button>
+   <button id="fullscreen" type="button" aria-label="Helskärm" hidden><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+   <button id="sound" type="button" aria-label="Spelljud" aria-pressed="true" hidden>Ljud på</button>
+   <button id="pause" aria-label="Pausa spelet" hidden><span class="pause-icon" aria-hidden="true"></span></button></div>
  </header>
  <section id="hud" aria-label="Spelstatus" hidden>
   <div class="status"><span>BANA</span><strong id="stage">1 / 3</strong></div>
@@ -53,16 +61,24 @@
  </section>
  <div id="touch" hidden>
   <div id="stick" aria-hidden="true"><i id="thumb"></i></div>
-  <button id="jump" type="button" aria-label="Hoppa">↑</button>
+  <button id="jump" type="button" aria-label="Hoppa"><svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 13 13 3 23 13M13 3V26"/></svg></button>
   <button id="run" type="button" aria-label="Lås löpning" aria-pressed="false">Spring</button>
  </div>
  <section id="gate" class="overlay">
   <div class="landing">
-   <div class="eyebrow">MOMO · TRE BANOR</div>
-   <h1>Spökhuset</h1>
-   <p>Tre nycklar öppnar varje grind. Tre banor. Ett liv per försök.</p>
-   <button class="primary" id="start">Gå in</button>
-   <p class="controls" id="controls">Vänster tumme går. Svep för att sikta. Tryck på spelvyn för att skjuta.</p>
+   <div>
+    <div class="eyebrow" id="playerName"></div>
+    <h1>Spökhuset</h1>
+    <p id="menuStatus" role="status"></p>
+    <div class="start-row">
+     <button class="primary" id="start" type="button" disabled>Gå in</button>
+     <details class="level-picker">
+      <summary>Välj bana</summary>
+      <div id="levels" role="group" aria-label="Välj bana"></div>
+     </details>
+    </div>
+    <p class="controls" id="controls"></p>
+   </div>
   </div>
  </section>
  <section id="dialog" class="overlay overlay-dark" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
@@ -70,7 +86,7 @@
  </section>
  <section id="rotate" class="overlay overlay-dark" aria-labelledby="rotateTitle" hidden>
   <div class="dialog">
-   <div class="rotate-icon" aria-hidden="true">↻</div>
+   <div class="rotate-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="2.5"><rect x="4" y="15" rx="4" width="40" height="22"/><path d="M37 24V28M12 9Q22 1 32 9M6 4V11H13"/></svg></div>
    <h2 id="rotateTitle">Vrid telefonen</h2>
    <p>Spela Momo i liggande läge.</p>
   </div>
@@ -80,5 +96,5 @@
   <div class="scare-blood" aria-hidden="true"></div>
  </div>
 </main>
-<script type="module" src="./game.js"></script>
+<script type="module" src="./game.js?v=mansken-1"></script>
 </body></html>

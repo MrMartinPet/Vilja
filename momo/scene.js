@@ -1,7 +1,9 @@
+import {addGear} from './gear.js';
+import {prepareNight} from './night.js';
 import * as T from 'three';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
 import {SVGObject,SVGRenderer} from './renderers/SVGRenderer.js';
-import {HEIGHT, WALLS, ROOMS, STAIR, LADDER, SHOP, LEVELS} from './layout.js';
+import {HEIGHT, WALLS, ROOMS, STAIR, LADDER, SHOP, OAKS, LEVELS} from './layout.js';
 
 const palette={
  moss:0x394936,ground:0x3e4b3e,hedge:0x354e38,brick:0x686153,plaster:0x797c6a,timber:0x544a42,
@@ -39,7 +41,7 @@ export function createWorld(host){
  let renderer, software=false;
  try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
  catch{renderer=new SVGRenderer();renderer.setQuality('low');software=true;}
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.55));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.32:1.55));
  if(!software){renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.23;}
  host.append(renderer.domElement);
  const scene=new T.Scene();scene.background=new T.Color(sky);
@@ -82,8 +84,8 @@ export function createWorld(host){
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;
   const c=cv.getContext('2d');c.fillStyle='#282c25';c.fillRect(0,0,512,128);
   c.strokeStyle='#caa174';c.lineWidth=5;c.strokeRect(9,9,494,110);
-  c.font='small-caps 54px Georgia';c.fillStyle='#f6d7a2';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,67,460);
-  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+  c.font='small-caps 66px Georgia';c.fillStyle='#f6d7a2';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,67,460);
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   const sign=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));
   sign.position.set(x,y,z);sign.rotation.y=rotation;scene.add(sign);
  }
@@ -118,7 +120,7 @@ export function createWorld(host){
    for(let i=0;i<n;i++){
     const shift=(i+.5)/n-.5;
     const g=[0x3b553c,0x435d43,0x3e5740][i%3];
-    ball(scene,x+(long?w*shift:0),height-.09,z+(long?0:d*shift),long?Math.max(w/n,.7):.55,.36,long?.56:Math.max(d/n,.7),g);
+    ball(scene,x+(long?w*shift:0),height-.09,z+(long?0:d*shift),long?Math.max(w/n,.7):.55,.36,long?.56:Math.max(d/n,.7),g).userData.replace=true;
    }
   }else{
    box(scene,x,y+.11,z,w+.025,.19,d+.025,palette.trim);
@@ -133,7 +135,7 @@ export function createWorld(host){
   box(scene,x,2.86,front,doorW,.88,.27,palette[kind==='manor'?'brick':'timber']);
   for(const side of [-1,1])box(scene,x+side*(doorW*.5),1.32,front+.045,.19,2.68,.35,palette.stone);
   box(scene,x,2.61,front+.04,doorW+.22,.25,.35,palette.stone);
-  glassSign(kind==='manor'?'Spökhuset':kind==='shop'?'Nattbutiken':'Trädgårdsstugan',doorW+1,.55,x,3.06,front+.17);
+  glassSign(kind==='manor'?'Spökhuset':kind==='shop'?'Nattbutiken':'Trädgårdsstugan',doorW+1,.55,x,3.06,front+.212);
   if(kind==='manor'){
    box(scene,0,2.92,z-d/2,2.2,.76,.27,palette.brick,false,'brick');
    for(const xw of [-1.1,1.1])box(scene,xw,1.32,z-d/2,.19,2.68,.35,palette.stone);
@@ -190,20 +192,26 @@ export function createWorld(host){
   box(scene,x,h-.4,z,2.4,.95,.73,palette.wood,false,'wood');
   box(scene,x,h+.08,z,2.54,.13,.86,palette.stone);
  }
- for(const [x,z,y] of [[-2,2.6,2.45],[2,2.6,2.45],[-21,14.9,2.8],[22,16.7,2.8],[-4,-6,2.66],[5,-13,2.62],[-5,-11,5.83],[4.5,-6,5.83],[26,6,2.95],[-3,29,2.9],[3,29,2.9]]){
-  stick(scene,[x,0,z],[x,y,z],.075,palette.trim);
+ for(const [x,z,y] of [[-2,2.6,2.45],[2,2.6,2.45],[-22.59,14.9,2.8],[23.59,16.7,2.8],[-4,-6,2.66],[5,-13,2.62],[-5,-11,5.83],[4.5,-6,5.83],[26,6,2.95],[-3,29,2.9],[3,29,2.9]]){
+  stick(scene,[x,y>4?HEIGHT:0,z],[x,y,z],.075,palette.trim);
   box(scene,x,y,z,.25,.42,.25,palette.lit,true);
   mesh(scene,cone,palette.trim,x,y+.28,z,.23,.26,.23);
   if(!software&&y<4){
    const light=new T.PointLight(0xffae67,5.8,8.8,1.6);light.position.set(x,y,z);scene.add(light);
   }
  }
+ const forestStart=scene.children.length;
  for(let i=0;i<(software?18:36);i++){
   const x=(i%2===0?-1:1)*(20+random()*17),z=-36+random()*68;
   if((x>13&&z<7&&z>-19)||(x>16&&z>6&&z<20)||(x<-15&&z>5&&z<18))continue;
   const h=3+random()*4;
   stick(scene,[x,0,z],[x+.22,h*.9,z],.15,palette.wood);
   for(let j=0;j<3;j++)mesh(scene,cone,[0x3d5141,0x435644,0x465e49][j],x,h*.58+j*.83,z,1.48-j*.22,2.9,1.42-j*.2);
+ }
+ for(const tree of scene.children.slice(forestStart))tree.userData.replace=true;
+ for(const [x,z] of OAKS){
+  stick(scene,[x,0,z],[x,4,z],.32,palette.wood).userData.replace=true;
+  mesh(scene,cone,0x3d5141,x,4.2,z,1.65,4.1,1.6).userData.replace=true;
  }
  const grounds=LEVELS.map(()=>new T.Group());
  const stageSkies=[sky,0x4b5553,0x22242d];
@@ -257,8 +265,11 @@ export function createWorld(host){
   grounds[levelIndex].visible=false;
   levelIndex=index;
   grounds[index].visible=true;
-  scene.background.setHex(stageSkies[index]);
-  if(scene.fog)scene.fog.color.setHex(stageSkies[index]);
+  updateLook();
+  if(!night){
+   scene.background.setHex(stageSkies[index]);
+   if(scene.fog)scene.fog.color.setHex(stageSkies[index]);
+  }
   const {exit}=LEVELS[index];
   gate.position.set(exit.x,0,exit.gateZ);
  }
@@ -424,12 +435,14 @@ export function createWorld(host){
     if(morph)controls.push({weights:mesh.morphTargetInfluences,morph});
     if(software)mesh.material=new T.MeshBasicMaterial({vertexColors:true});
    });
+   night?.dressActor(character);
    character.scale.setScalar(1.53);
    character.position.y=-.004;
    g.clear();
    g.add(character);
    model.character={root:character,controls,gait:0};
   },undefined,error=>console.warn('Momos GLB kunde inte läsas.',error));
+  night?.dressActor(g);
   return model;
  }
  const people={
@@ -507,6 +520,7 @@ export function createWorld(host){
    ball(face,0,.151,-.029,.153,.065,.145,0x645a47);
    ball(face,0,.112,.081,.145,.014,.111,0x524937);
   }
+  night?.dressActor(g);
   return {g,legs,arms,face,mouth};
  }
  const handsScene=new T.Scene();
@@ -614,6 +628,36 @@ export function createWorld(host){
   const dots=new T.Points(fog,new T.PointsMaterial({color:0xdac297,size:.055,transparent:true,opacity:.48}));
   scene.add(dots);motes.push(dots);
  }
+ let night=null,enhanced=true;
+ const lookButton=document.getElementById('look');
+ if(!software){
+  try{night=prepareNight({scene,camera,renderer,grounds,moon,lamp,handsScene,palette,motes});}
+  catch(error){console.warn('Byter till originalgrafik',error);}
+ }
+ const gear=night?addGear({left,right,torch,tools,handsScene}):null;
+ const nightOn=()=>night&&enhanced&&levelIndex===0;
+ function updateLook(){
+  if(!night)return;
+  const on=nightOn();
+  night.select(on);
+  if(!on){
+   scene.background.setHex(stageSkies[levelIndex]);
+   scene.fog.color.setHex(stageSkies[levelIndex]);
+  }
+  gear(on);
+  handsScene.environment=scene.environment;handsScene.environmentIntensity=.65;
+  grounds[0].visible=levelIndex===0&&!on;
+  if(lookButton){
+   lookButton.hidden=levelIndex!==0;
+   lookButton.textContent=on?'Månsken':'Original';
+   lookButton.setAttribute('aria-pressed',String(on));
+   lookButton.title=on?'Visa originalgrafik':'Visa månsken';
+  }
+ }
+ if(night){
+  lookButton?.addEventListener('click',()=>{enhanced=!enhanced;updateLook();});
+  updateLook();
+ }
  function resize(){
   const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;
   renderer.setSize(w,h);camera.aspect=handsCamera.aspect=w/h;
@@ -658,7 +702,9 @@ export function createWorld(host){
    item.node.position.y=item.y+(item.key?.78:.32)+Math.sin(time*2.3+item.x)*.08;
   }
   for(const cloud of motes)cloud.rotation.y=time*.008;
-  renderer.autoClear=true;renderer.render(scene,camera);
+  renderer.autoClear=true;
+  if(nightOn())night.render(time,preview,backup);
+  else renderer.render(scene,camera);
   if(software){
    handsRenderer.render(handsScene,handsCamera);
    handsRenderer.domElement.style.backgroundColor='transparent';

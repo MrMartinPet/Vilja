@@ -1,4 +1,4 @@
-const CACHE="vilja-portal-v45";
+const CACHE="vilja-portal-v47-mansken";
 const SPOTMASTER_BILDER = [
   "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
   "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
@@ -6,7 +6,8 @@ const SPOTMASTER_BILDER = [
   "ta-isar", "tom-rentank"
 ];
 const MOMO=[
- "", "index.html", "momo.css", "game.js", "layout.js", "scene.js",
+ "", "index.html", "momo.css?v=mansken-1", "game.js?v=mansken-1", "layout.js?v=mansken-1", "scene.js?v=mansken-1",
+ "night.js", "surfaces.js", "moonlight.js", "film.js", "manor.js", "garden.js", "gear.js",
  "manifest-vilja.json", "manifest-elma.json", "icon-192.png", "icon-512.png",
  "vendor/three.module.js", "vendor/three.core.js", "vendor/loaders/GLTFLoader.js",
  "vendor/utils/BufferGeometryUtils.js", "renderers/SVGRenderer.js", "renderers/Projector.js",
@@ -15,7 +16,6 @@ const MOMO=[
  "voice-ester.m4a", "voice-merchant.m4a", "voice-noel.m4a", "voice-tam.m4a"
 ];
 const ASSETS=[
- ...MOMO.map(path=>"./momo/"+path),
  "./familj.html",
  "./laxapp/familj.css?v=momo-20261227",
  "./demokrati.html", "./democracy.js", "./democracy-data.js",
@@ -52,6 +52,8 @@ const ASSETS=[
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(async c=>{
+    // Publish the game as a single offline set. A partial fetch leaves the old worker active.
+    await c.addAll(MOMO.map(path=>new Request("./momo/"+path,{cache:"reload"})));
     await Promise.all(ASSETS.map(path=>c.add(new Request(path,{cache:"reload"})).catch(()=>{})));
     return self.skipWaiting();
   }));

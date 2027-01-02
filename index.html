@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f9f8fe">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Viljas och Elmas gemensamma appar, spel och övningar. Egna flikar för läxor, prov, favoriter och framsteg.">
-  <title>Vilja &amp; Elma · Läxor och spel</title>
+  <meta name="description" content="Familjens spel och övningar. Egna sidor för Viljas och Elmas läxor och prov.">
+  <title>Familjens sida</title>
+  <script>
+    // The root is also the launch URL of existing home-screen installations.
+    if (!location.hash) location.replace('familj.html' + location.search);
+  </script>
   <link rel="icon" href="laxapp/brand.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="laxapp/nunito-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="laxapp/bas.css">
   <link rel="stylesheet" href="laxapp/hem.css">
-  <link rel="stylesheet" href="laxapp/ideburken.css?v=familj-20261214">
-  <link rel="stylesheet" href="laxapp/familj.css?v=momo-20261227">
+  <link rel="stylesheet" href="laxapp/familj.css?v=familj-20270102">
   <script defer src="laxapp/minne.js?v=familj-20261214"></script>
-  <script defer src="laxapp/hem.js?v=momo-20261227"></script>
+  <script defer src="laxapp/hem.js?v=familj-20270102"></script>
   <script defer src="laxapp/huvudrakning.js?v=familj-20261214"></script>
 </head>
 <body>
@@ -31,23 +34,18 @@
   </svg>
   <header class="masthead">
     <div class="wrap headerInside">
-      <a class="brand heavy" href="#gemensamt"><img src="laxapp/brand.svg" alt="" width="42" height="39">Vilja &amp; Elma</a>
+      <a class="brand heavy" href="familj.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Familjens sida</a>
       <nav class="tabs" aria-label="Visa appar, favoriter eller framsteg">
-        <a data-view="hem" href="#gemensamt"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Appar</a>
+        <a data-view="hem" href="#gemensamt"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span id="tabLabel">Övningar</span></a>
         <a data-view="favoriter" href="#gemensamt/favoriter"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Favoriter</a>
         <a data-view="framsteg" href="#gemensamt/framsteg"><svg class="icon" aria-hidden="true"><use href="#i-graph"/></svg>Framsteg</a>
       </nav>
-      <a class="family" href="familj.html" aria-label="Familjeportalen"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>Familjen</span></a>
+      <span id="areaLabel" class="heavy"></span>
     </div>
   </header>
   <main class="wrap" id="home">
-    <nav class="areas" aria-label="Välj gemensamma eller egna appar">
-      <a href="#gemensamt" data-area="gemensamt" aria-current="page"><span class="areaAvatar both" aria-hidden="true"><svg class="icon"><use href="#i-people"/></svg></span><span><strong>Gemensamt</strong><small>Öva &amp; spela</small></span></a>
-      <a href="#vilja" data-area="vilja"><span class="areaAvatar vilja" aria-hidden="true">V</span><span><strong>Vilja</strong><small>Läxor &amp; spel</small></span></a>
-      <a href="#elma" data-area="elma"><span class="areaAvatar elma" aria-hidden="true">E</span><span><strong>Elma</strong><small>Läxor &amp; spel</small></span></a>
-    </nav>
     <div class="welcome">
-      <h1><span id="heading">Gemensamma appar</span>
+      <h1><span id="heading">Gemensamma övningar</span>
         <svg id="spark" aria-hidden="true" width="41" height="37" viewBox="0 0 46 42">
           <path fill="#ffc33e" stroke="#f7ad23" stroke-width="1.5" stroke-linejoin="round" d="M17 5q2 14 14 17-11 2-14 16Q14 24 3 22 15 19 17 5Z"/>
           <path fill="#ad83fa" d="M34 0q1 9 9 10-8 2-9 10Q32 12 25 10 32 9 34 0Z"/><circle fill="#ff91b2" cx="37" cy="29" r="3"/>
@@ -55,10 +53,10 @@
       </h1>
       <div class="today"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><time id="today"></time></div>
     </div>
-    <p class="welcomeText" id="intro">Öva, spela och hitta på något kul – för er båda.</p>
-    <section class="learner" id="learner" aria-label="Vem övar i de gemensamma apparna?">
-      <span class="learnerLabel">Jag är</span>
-      <div class="learnerChoices" role="group" aria-label="Välj vem som övar">
+    <p class="welcomeText" id="intro"></p>
+    <section class="learner" id="learner" aria-label="Vem spelar?">
+      <span class="learnerLabel" id="learnerLabel">Vem spelar?</span>
+      <div class="learnerChoices" role="group" aria-label="Välj profil">
         <button type="button" data-profile="vilja" aria-pressed="true"><span class="smallAvatar vilja" aria-hidden="true">V</span>Vilja</button>
         <button type="button" data-profile="elma" aria-pressed="false"><span class="smallAvatar elma" aria-hidden="true">E</span>Elma</button>
       </div>
@@ -74,24 +72,14 @@
       </div>
       <button type="button" class="heart" data-fav="story" aria-pressed="false" aria-label="Favorit, My memory – Mallorca"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
     </section>
-    <a class="ideasLink" id="ideasLink" href="ideburken.html?profil=vilja">
-      <img src="laxapp/ideburken.svg" width="82" height="82" alt="">
-      <span><strong class="heavy">Idéburken</strong><span>Har du tråkigt? Här finns 50 saker att hitta på.</span></span>
-      <span class="ideasOpen">Öppna</span>
-    </a>
-    <section class="profileEmpty" id="profileEmpty" hidden aria-labelledby="elmaTitle">
-      <span class="emptyArt areaAvatar elma" aria-hidden="true">E</span>
-      <div><h2 id="elmaTitle">Din egen plats, Elma</h2><p>Här hamnar dina läxor och prov. Inga egna uppgifter är inlagda ännu.</p><a class="primary" href="#gemensamt">Öppna gemensamma appar</a></div>
-    </section>
     <section aria-labelledby="lessonsTitle" id="library">
       <div class="titleRow" id="chooser">
-        <h2 id="lessonsTitle">Öva &amp; spela</h2>
+        <h2 id="lessonsTitle">Övningar</h2>
         <div id="filters" role="group" aria-label="Visa övningar i">
           <button data-filter="alla" aria-pressed="true">Alla</button>
           <button data-filter="sprak" aria-pressed="false">Språk</button>
           <button data-filter="matte" aria-pressed="false">Matte</button>
           <button data-filter="so" aria-pressed="false">SO &amp; NO</button>
-          <button data-filter="spel" aria-pressed="false">Spel</button>
         </div>
       </div>
       <div class="collection" id="collection"></div>
@@ -107,13 +95,12 @@
       <p id="progressIntro">Här ser du vad du har övat på den här enheten.</p>
       <div class="records" id="records"></div>
     </section>
-    <a class="sharedShortcut" id="sharedShortcut" href="#gemensamt" hidden><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span><strong>Gemensamma appar</strong><span>Huvudräkning, klockan, Stjärnjakten och Idéburken</span></span></a>
     <div class="sr-only" id="announcement" role="status"></div>
   </main>
   <div id="saveWarning" role="status" hidden>Ändringarna kan inte sparas på enheten.</div>
   <main id="mental" hidden>
     <section id="mathSetup" class="panel">
-      <a class="backLink" href="#gemensamt" data-home>Till apparna</a>
+      <a class="backLink" href="#gemensamt" data-home>Till läxorna</a>
       <div class="mathTitle"><span class="art" data-img="mental"></span><h1>Huvudräkning</h1></div>
       <p>Räkna 20 plustal och 20 minustal i huvudet. Du får se alla rätta svar när du är klar.</p>
       <fieldset><legend>Vill du se tiden medan du räknar?</legend>
@@ -135,7 +122,7 @@
       </form>
     </section>
     <section id="mathDone" class="panel" hidden>
-      <a class="backLink" href="#gemensamt" data-home>Till apparna</a>
+      <a class="backLink" href="#gemensamt" data-home>Till läxorna</a>
       <h1 id="mathScore"></h1><div class="time" id="mathFinalTime"></div>
       <p id="mathSummary" role="status"></p><div id="mathComparison"></div>
       <button class="primary" id="mathAgain">Försök igen</button>

@@ -33,7 +33,7 @@ window.Laxapp = (() => {
     document.querySelectorAll('a[data-profile-home]').forEach(link => {
       const url = new URL(link.getAttribute('href'), location.href);
       url.searchParams.set('profil', entryProfile);
-      url.hash = 'gemensamt';
+      if (!url.hash) url.hash = 'gemensamt';
       link.href = url.href;
     });
   }

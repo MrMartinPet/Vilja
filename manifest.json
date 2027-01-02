@@ -1,6 +1,6 @@
 {
-  "name": "Vilja & Elma · Familjens appar",
-  "short_name": "Vilja & Elma",
+  "name": "Familjens sida",
+  "short_name": "Familjen",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

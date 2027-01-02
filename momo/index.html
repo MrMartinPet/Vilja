@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Momo">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
-<script src="../laxapp/minne.js?v=familj-20261214"></script>
+<script src="../laxapp/minne.js?v=familj-20270102"></script>
 <script>
  const gameManifest=document.createElement('link');
  gameManifest.rel='manifest';
@@ -31,12 +31,7 @@
  <audio id="scream" src="./scream-lunge-v2.m4a" preload="auto"></audio>
  <div id="shade" aria-hidden="true"></div>
  <header id="top">
-  <a class="back" href="../">‹ Appar</a>
-  <script>
-   const homeLink=document.querySelector('.back');
-   homeLink.href='../#'+Laxapp.getProfile();
-   homeLink.textContent=Laxapp.getProfile()==='elma' ? '‹ Elmas appar' : '‹ Viljas appar';
-  </script>
+  <a class="back" data-profile-home href="../index.html#gemensamt/spel" aria-label="Till Familjens spel">‹ Spelen</a>
   <div class="brand">MOMO<span>SPÖKHUSET</span></div>
   <div class="top-actions">
    <button type="button" id="look" aria-label="Månsken på bana ett" aria-pressed="true" hidden>Månsken</button>

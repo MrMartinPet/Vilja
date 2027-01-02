@@ -10,18 +10,18 @@
     ['words','vilja','sprak','Svenska','Veckans begrepp','12 ord och stavning','begrepp.html'],
     ['test','vilja','matte','Matte','Matteprov','11 frågor','matteprov.html'],
     ['democracy','vilja','so','Samhällskunskap','Demokrati','Begrepp och provträning','demokrati.html'],
-    ['pony','vilja','spel','Strategispel','Vilja & Vildponnyerna','10 banor','ponnyforsvaret/'],
-    ...['vilja','elma'].map(child=>['momo',child,'spel','Skräckspel','Momo · Spökhuset','3 banor i 3D','momo/?profil='+child]),
+    ['momo','gemensamt','spel','Skräckspel','Momo · Spökhuset','3 banor i 3D','momo/'],
+    ['pony','gemensamt','spel','Strategispel','Ponnyförsvaret','10 banor','ponnyforsvaret/'],
+    ['stars','gemensamt','spel','Mattespel','Stjärnjakten','Addition i tre nivåer','mattespel.html'],
     ['mental','gemensamt','matte','Matte','Huvudräkning','40 tal med timer','#huvudrakning'],
-    ['clock','gemensamt','matte','Matte','Klockmästaren','Analog och digital tid','klockan/'],
-    ['stars','gemensamt','spel','Mattespel','Stjärnjakten','Addition i tre nivåer','mattespel.html']
+    ['clock','gemensamt','matte','Matte','Klockmästaren','Analog och digital tid','klockan/']
   ].map(([id,area,group,subject,title,description,href])=>({id,area,group,subject,title,description,href}));
   const asArray = x => Array.isArray(x) ? x : [];
   const count = x => new Set(asArray(x)).size;
   const num = (x,limit) => Number.isSafeInteger(x) && x>0 ? Math.min(x,limit) : 0;
   const profileName = () => getProfile()==='elma' ? 'Elma' : 'Vilja';
   const favoriteKey = () => profileKey('vilja-favoriter-v1');
-  let favorites=new Set(), area='gemensamt', tab='hem', filter='alla';
+  let favorites=new Set(), area='gemensamt', tab='hem', filter='alla', games=false;
 
   // Original keys preserve Vilja's history; shared exercises use the selected child's keys.
   function progress() {
@@ -45,9 +45,9 @@
       else if(Object.keys(test.values||{}).length) add('test',0,0,'Påbörjat · Fortsätt provet');
       const democracy=read('vilja-democracy-v1',{});
       if(democracy.last || count(democracy.weak)) add('democracy',0,0,'Påbörjad provträning');
-      const stars=asArray(read('vilja-pony-defense-v1',{}).stars).reduce((n,x)=>n+num(x,3),0);
-      if(stars) add('pony',stars,30,`${stars} av 30 stjärnor`);
     }
+    const stars=asArray(read(profileKey('vilja-pony-defense-v1'),{}).stars).reduce((n,x)=>n+num(x,3),0);
+    if(stars) add('pony',stars,30,`${stars} av 30 stjärnor`);
     const cleared=num(read(profileKey('vilja-momo-klara-v1'),0),3);
     if(cleared) add('momo',cleared,3,cleared===3 ? 'Alla 3 banor klara' : 'Fortsätt på bana '+(cleared+1));
     const last=asArray(read(profileKey('vilja-head-math-worksheet-v1'),[])).filter(r=>r && Number.isInteger(r.score)).at(-1);
@@ -64,52 +64,63 @@
   const heart=ex=>`<button class="heart" data-fav="${ex.id}" aria-pressed="${favorites.has(ex.id)}" aria-label="Favorit, ${ex.title}"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>`;
   const tile=(ex,record)=>`<article class="tile" data-id="${ex.id}"><a class="lesson" href="${link(ex)}">${picture(ex.id)}<div class="caption"><span class="subject">${ex.subject}</span><h3>${ex.title}</h3><span class="legend">${record?.text || ex.description}</span>${meter(record)}</div></a>${heart(ex)}</article>`;
   const row=(ex,record)=>`<a class="record" data-id="${ex.id}" href="${link(ex)}">${picture(ex.id)}<div class="caption"><h3>${ex.title}</h3><span class="legend">${record.text}</span>${meter(record)}</div></a>`;
-  const routeHash=(view='hem',group='alla')=>'#'+area+(view!=='hem'?'/'+view:group!=='alla'?'/'+group:'');
-  const available=ex=>ex.area==='gemensamt' || ex.area===getProfile();
+  function routeHash(view='hem',group='alla'){
+    const base=games ? '#gemensamt/spel' : '#'+area;
+    if(view!=='hem')return base+'/'+view;
+    return group==='alla' ? base : base+'/'+group;
+  }
+  // Both school pages include the same math exercises, scoped to the current child.
+  const belongsHere=ex=>games ? ex.group==='spel' :
+    ex.group!=='spel' && (ex.area===area || ex.area==='gemensamt');
   function paint(){
     const data=progress();
     favorites=new Set(asArray(read(favoriteKey(),[])));
-    const home=tab==='hem', records=tab==='framsteg', common=area==='gemensamt';
-    const personalEmpty=home && !common && !exercises.some(ex=>ex.area===area), featured=area==='vilja' && home && filter==='alla', name=profileName();
+    const home=tab==='hem', records=tab==='framsteg';
+    const inArea=exercises.filter(belongsHere);
+    const featured=area==='vilja' && home && filter==='alla', name=profileName();
+    const title=games ? 'Familjens spel' : name+'s läxor';
+    document.title=title+' · Familjens sida';
     document.body.dataset.area=area;
+    document.body.classList.toggle('games',games);
+    byId('areaLabel').textContent=games ? 'Gemensamt' : name;
+    byId('tabLabel').textContent=games ? 'Spel' : 'Läxor';
     byId('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
-    byId('heading').textContent=home ? common ? 'Gemensamma appar' : `Hej ${name}!` : records ? `${name}s framsteg` : `${name}s favoriter`;
-    byId('intro').textContent=home ? common ? 'Öva, spela och hitta på något kul – för er båda.' : 'Här hittar du dina läxor, prov och spel.' : common ? `Här visas ${name}s ${records?'framsteg':'favoriter'} i de gemensamma apparna.` : `Dina egna och gemensamma appar, samlade för ${name}.`;
+    byId('heading').textContent=home ? title : records ? `${name}s framsteg` : `${name}s favoriter`;
+    byId('intro').hidden=home;
+    byId('intro').textContent=games ? 'Familjens spel' : 'Läxor och övningar';
     byId('spark').toggleAttribute('hidden',!home);
-    byId('learner').hidden=!common;
-    byId('learnerHint').textContent=`Dina framsteg sparas för ${name}.`;
+    byId('learner').hidden=!games;
+    byId('learnerHint').textContent=`Sparar för ${name} på den här enheten.`;
     byId('feature').hidden=!featured;
-    byId('ideasLink').hidden=!(common && home && filter==='alla');
-    byId('ideasLink').href=`ideburken.html?profil=${getProfile()}`;
-    byId('profileEmpty').hidden=!personalEmpty;
-    byId('chooser').hidden=!home;
-    byId('library').hidden=records || personalEmpty;
+    byId('chooser').hidden=!home || games;
+    byId('filters').hidden=new Set(inArea.map(ex=>ex.group)).size<2;
+    byId('library').hidden=records;
     byId('progressPage').hidden=!records;
-    byId('progressIntro').textContent=`Det här har ${name} övat på. Resultaten sparas på den här enheten.`;
-    byId('lessonsTitle').textContent=common ? 'Öva & spela' : `${name}s läxor & appar`;
-    byId('sharedShortcut').hidden=common || personalEmpty;
-    document.querySelectorAll('a[data-area]').forEach(a=>{if(a.dataset.area===area)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    byId('progressIntro').textContent='Resultat på den här enheten';
+    byId('lessonsTitle').textContent=games ? 'Välj spel' : area==='elma' ? 'Matteövningar' : 'Läxor, prov och övningar';
     document.querySelectorAll('[data-view]').forEach(a=>{a.href=routeHash(a.dataset.view);if(a.dataset.view===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     document.querySelectorAll('[data-profile]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.profile===getProfile())));
-    const inArea=exercises.filter(ex=>ex.area===area);
     document.querySelectorAll('[data-filter]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.filter===filter));b.hidden=b.dataset.filter!=='alla' && !inArea.some(ex=>ex.group===b.dataset.filter);});
-    // Personal views also include that child's results and favorites from shared practice.
-    const choices=exercises.filter(ex=>common ? ex.area==='gemensamt' : available(ex));
     if(records){
-      const started=choices.filter(ex=>data[ex.id]);
-      byId('records').innerHTML=started.length ? started.map(ex=>row(ex,data[ex.id])).join('') : '<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-graph"/></svg><h2>Redo för första övningen?</h2><p>När du har övat sparas dina framsteg här.</p><a href="#gemensamt" class="primary">Välj en gemensam övning</a></div>';
+      const started=inArea.filter(ex=>data[ex.id]);
+      const action=games ? 'Välj spel' : 'Välj en övning';
+      const emptyTitle=games ? 'Inga spelresultat ännu' : 'Inga resultat ännu';
+      byId('records').innerHTML=started.length ? started.map(ex=>row(ex,data[ex.id])).join('') :
+        `<div class="empty"><h2>${emptyTitle}</h2><a href="${routeHash()}" class="primary">${action}</a></div>`;
+      byId('collection').replaceChildren();
       return;
     }
+    byId('records').replaceChildren();
     byId('sentences').textContent=data.story?.text || '8 meningar';
     byId('startStory').querySelector('span').textContent=!data.story ? 'Börja öva' : data.story.value===8 ? 'Öva igen' : 'Fortsätt öva';
     byId('feature').querySelector('.heart').setAttribute('aria-pressed',String(favorites.has('story')));
-    const visible=home ? inArea.filter(ex=>(filter==='alla' || ex.group===filter) && !(featured && ex.id==='story')) : choices.filter(ex=>favorites.has(ex.id));
+    const visible=home ? inArea.filter(ex=>(filter==='alla' || ex.group===filter) && !(featured && ex.id==='story')) : inArea.filter(ex=>favorites.has(ex.id));
     byId('collection').innerHTML=visible.map(ex=>tile(ex,data[ex.id])).join('');
     byId('empty').hidden=visible.length!==0;
-    byId('emptyTitle').textContent=home ? 'Inga appar i den här kategorin' : 'Vilka appar gillar du mest?';
-    byId('emptyText').textContent=home ? 'Välj Alla för att se apparna i den här fliken.' : 'Tryck på hjärtat vid en app så hamnar den bland dina favoriter.';
+    byId('emptyTitle').textContent=games ? 'Vilka spel gillar du mest?' : home ? 'Inga övningar i den här kategorin' : 'Inga favoriter ännu';
+    byId('emptyText').textContent=home ? 'Välj Alla för att se apparna i den här fliken.' : 'Tryck på ett hjärta för att spara en favorit.';
     byId('emptyAction').href=routeHash();
-    byId('emptyAction').textContent=home ? 'Visa alla appar' : 'Välj appar';
+    byId('emptyAction').textContent=games ? 'Välj spel' : home ? 'Visa alla' : 'Välj övningar';
   }
   function route(){
     const hash=location.hash.slice(1);
@@ -117,14 +128,19 @@
     if(hash==='huvudrakning'){if(byId('mental').hidden)window.openMath();return;}
     if(!byId('mental').hidden)window.closeMath();
     const legacy={hem:'gemensamt',favoriter:'vilja/favoriter',framsteg:'vilja/framsteg',sprak:'vilja/sprak',so:'vilja/so',matte:'gemensamt/matte',spel:'gemensamt/spel',dashWeek:'vilja',dashPractice:'gemensamt/matte',dashGames:'gemensamt/spel'};
-    const target=legacy[hash]?.split('/') || hash.split('/');
+    const target=(Object.hasOwn(legacy,hash) ? legacy[hash] : hash).split('/');
     area=['gemensamt','vilja','elma'].includes(target[0]) ? target[0] : 'gemensamt';
-    tab=['favoriter','framsteg'].includes(target[1]) ? target[1] : 'hem';
-    filter=['sprak','matte','spel','so'].includes(target[1]) ? target[1] : 'alla';
+    // Old #vilja/spel and #elma/spel bookmarks select the player before redirecting.
     if(area!=='gemensamt' && getProfile()!==area)byId('saveWarning').hidden=setProfile(area);
-    if(!exercises.some(ex=>ex.area===area && ex.group===filter))filter='alla';
+    games=target[1]==='spel';
+    if(games)area='gemensamt';
+    else if(area==='gemensamt')area=getProfile(); // Old practice bookmarks and clock return links.
+    const view=target[games ? 2 : 1];
+    tab=['favoriter','framsteg'].includes(view) ? view : 'hem';
+    filter=!games && ['sprak','matte','so'].includes(view) ? view : 'alla';
+    if(!exercises.some(ex=>belongsHere(ex) && ex.group===filter))filter='alla';
     const canonical=new URL(location.href);canonical.hash=routeHash(tab,filter);
-    if(canonical.searchParams.has('profil'))canonical.searchParams.set('profil',getProfile());
+    if(games || canonical.searchParams.has('profil'))canonical.searchParams.set('profil',getProfile());
     if(canonical.href!==location.href)history.replaceState(null,'',canonical);
     paint();
   }
@@ -139,7 +155,7 @@
     const button=e.target.closest('[data-profile]');if(!button || getProfile()===button.dataset.profile)return;
     byId('saveWarning').hidden=setProfile(button.dataset.profile);
     const url=new URL(location.href);url.searchParams.set('profil',getProfile());history.replaceState(null,'',url);paint();
-    byId('announcement').textContent=`Nu övar ${profileName()}.`;
+    byId('announcement').textContent=`Nu spelar ${profileName()}.`;
   });
   document.addEventListener('click',e=>{
     const button=e.target.closest('button[data-fav]');if(!button)return;

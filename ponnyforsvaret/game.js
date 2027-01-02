@@ -1,6 +1,8 @@
 'use strict';
 (() => {
-const $=id=>document.getElementById(id), W=640,H=700,KEY='vilja-pony-defense-v1';
+const $=id=>document.getElementById(id), W=640,H=700,KEY=Laxapp.profileKey('vilja-pony-defense-v1');
+const player=Laxapp.getProfile()==='elma' ? 'Elma' : 'Vilja';
+$('player').textContent='Spelare · '+player;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const TYPES=[
 {id:'poop',name:'Bajskatapult',icon:'💩',cost:45,damage:18,range:125,rate:1.5,color:'#82512f',effect:'splash',radius:42,unlock:1,desc:'Hästbajs i en härlig båge. Träffar flera fångare.'},
@@ -30,7 +32,7 @@ const LEVELS=[
 ];
 const COATS=[{name:'Ettan · ljusbrun',body:'#b98a58',mane:'#4a3525'},{name:'Obelina · fux',body:'#a95532',mane:'#c68949'},{name:'Svante · skimmel',body:'#d8d6ca',mane:'#7e807d'},{name:'Brun',body:'#795039',mane:'#24241e'},{name:'Svart',body:'#333b3b',mane:'#191f21'},{name:'Isabell',body:'#d9b571',mane:'#f3e3b1'},{name:'Skäck',body:'#eee7d6',mane:'#655044',patch:true},{name:'Musblack',body:'#8b8975',mane:'#393a31'},{name:'Mörkfux',body:'#804029',mane:'#4c3026'},{name:'Ljus skimmel',body:'#f0e9dc',mane:'#bcb8aa'}];
 function readSave(){try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&Array.isArray(p.stars))return {stars:LEVELS.map((_,i)=>clamp(Number(p.stars[i])||0,0,3)),rider:{...defaultRider,...p.rider},checkpoint:p.checkpoint||null};}catch{}return{stars:Array(10).fill(0),rider:{...defaultRider},checkpoint:null};}
-const defaultRider={name:'Vilja',hair:'#d9a75e',skin:'#f2c49f',jacket:'#b86b93',helmet:'#34464e'};
+const defaultRider={name:player,hair:'#d9a75e',skin:'#f2c49f',jacket:'#b86b93',helmet:'#34464e'};
 let save=readSave(),g=null,selected=null,speed=1,paused=false,last=0,time=0,soundOn=false,audioCtx=null,bannerTimer;
 const canvas=$('field'),ctx=canvas.getContext('2d');
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch{notice('Kan inte spara på enheten. Spelet fortsätter ändå.');}}
@@ -99,7 +101,7 @@ function drawAvatar(){const c=$('avatar').getContext('2d');c.clearRect(0,0,320,2
 $('play').onclick=()=>{const c=save.checkpoint;if(c&&Number.isInteger(c.i)&&c.i>=0&&c.i<=unlocked()&&Array.isArray(c.towers)&&Number.isFinite(c.money)&&c.lives>0&&c.lives<=10&&c.wave<LEVELS[c.i].waves)start(c.i,true);else start(unlocked());};
 $('catalogue').onclick=()=>{$('sheetEyebrow').textContent='DU LÅSER UPP FLER TORN LÄNGS VÄGEN';$('sheetTitle').textContent='Tolv sätt att skydda flocken';towerCards(true);$('sheet').showModal();};
 $('closeSheet').onclick=()=>{$('sheet').close();selected=null;};$('sheet').addEventListener('close',()=>{selected=null;});
-$('character').onclick=()=>{const r=save.rider;$('riderName').value=r.name;['hair','skin','jacket','helmet'].forEach(k=>$(k).value=color(r[k]));drawAvatar();$('editor').showModal();};$('characterForm').addEventListener('input',drawAvatar);$('closeEditor').onclick=()=>$('editor').close();$('characterForm').onsubmit=e=>{e.preventDefault();save.rider={name:$('riderName').value.trim()||'Vilja',hair:color($('hair').value),skin:color($('skin').value),jacket:color($('jacket').value),helmet:color($('helmet').value)};persist();$('editor').close();renderMenu();};
+$('character').onclick=()=>{const r=save.rider;$('riderName').value=r.name;['hair','skin','jacket','helmet'].forEach(k=>$(k).value=color(r[k]));drawAvatar();$('editor').showModal();};$('characterForm').addEventListener('input',drawAvatar);$('closeEditor').onclick=()=>$('editor').close();$('characterForm').onsubmit=e=>{e.preventDefault();save.rider={name:$('riderName').value.trim()||player,hair:color($('hair').value),skin:color($('skin').value),jacket:color($('jacket').value),helmet:color($('helmet').value)};persist();$('editor').close();renderMenu();};
 $('wave').onclick=launchWave;$('whistle').onclick=()=>{if(!g||g.whistle>0||!g.active||paused)return;g.enemies.forEach(e=>e.stun=Math.max(e.stun,2.5));g.whistle=28;g.fx.push({kind:'ring',x:g.hero.x,y:g.hero.y,radius:700,color:'#f9e8ab',age:0,life:.8});beep(1500,.32);notice('♫ Alla fångare bedövas i 2,5 sekunder!');updateHUD();};
 function togglePause(){if(!g||g.over)return;paused=!paused;$('pauseVeil').hidden=!paused;$('pause').textContent=paused?'▶':'Ⅱ';}
 $('pause').onclick=togglePause;$('resume').onclick=togglePause;$('speed').onclick=()=>{speed=speed===1?2:1;$('speed').textContent=speed+'×';};$('back').onclick=()=>{if(g?.active||g?.job){paused=true;$('resultBody').innerHTML='<h2>Lämna gläntan?</h2><p>Ditt försvar sparas mellan vågorna. Om du lämnar nu återgår du till läget före den här vågen.</p>';const stay=document.createElement('button');stay.className='primary';stay.textContent='Fortsätt spela';stay.onclick=()=>{paused=false;$('result').close();};const leave=document.createElement('button');leave.textContent='Till menyn';leave.onclick=()=>{$('result').close();menu();};$('resultBody').append(stay,leave);$('result').showModal();}else menu();};
@@ -111,7 +113,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&g&&!g.over
 window.addEventListener('pagehide',checkpoint);
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;time+=dt;if(g){if(!paused&&!$('sheet').open&&!$('editor').open&&!$('result').open){const steps=speed===2?2:1;for(let k=0;k<steps;k++)update(dt);}draw();}requestAnimationFrame(frame);}
 renderMenu();requestAnimationFrame(frame);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 // Game configuration and state for diagnostics.
 window.PonyDefense={TYPES,LEVELS,pathInfo,plots,getState:()=>g};
 })();

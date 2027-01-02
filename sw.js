@@ -1,4 +1,4 @@
-const CACHE="vilja-portal-v47-mansken";
+const CACHE="vilja-portal-v48-familjespel";
 const SPOTMASTER_BILDER = [
   "borsta", "forvaring", "fyll-rentank", "lossa-rentank", "luta-maskinen",
   "maskin", "montera-borste", "montera-rentank", "satt-ihop", "skolj-delar",
@@ -15,10 +15,11 @@ const MOMO=[
  "ambience.m4a", "scream-lunge-v2.m4a", "momo-whisper.m4a",
  "voice-ester.m4a", "voice-merchant.m4a", "voice-noel.m4a", "voice-tam.m4a"
 ];
-const ASSETS=[
- "./familj.html",
- "./laxapp/familj.css?v=momo-20261227",
- "./demokrati.html", "./democracy.js", "./democracy-data.js",
+const PORTAL=[
+ "./","./index.html","./familj.html","./manifest.json",
+ "./laxapp/portal.css?v=familj-20270102",
+ "./laxapp/minne.js?v=familj-20270102",
+ "./laxapp/familj.css?v=familj-20270102",
  "./ideburken.html",
  "./laxapp/ideburken.svg",
  "./laxapp/ideburken.css?v=familj-20261214",
@@ -27,33 +28,37 @@ const ASSETS=[
  "./laxapp/bas.css",
  "./laxapp/brand.svg",
  "./laxapp/hem.css",
- "./laxapp/hem.js?v=momo-20261227",
+ "./laxapp/hem.js?v=familj-20270102",
  "./laxapp/huvudrakning.js?v=familj-20261214",
  "./laxapp/mallorca.js",
  "./laxapp/mallorca.webp",
  "./laxapp/minne.js?v=familj-20261214",
  "./laxapp/nunito-400.woff",
  "./laxapp/nunito-700.woff",
+ "./ponnyforsvaret/","./ponnyforsvaret/index.html","./ponnyforsvaret/game.css","./ponnyforsvaret/game.js?v=familj-20270102",
+ "./mattespel.html","./mattespel.js?v=familj-20261214",
+];
+const ASSETS=[
+ "./demokrati.html", "./democracy.js", "./democracy-data.js",
  "./laxapp/ova.css",
  "./laxapp/ovriga.css",
  "./begrepp.html?mode=flash", "./begrepp.html?mode=spell",
  "./spotmaster/","./spotmaster/index.html","./spotmaster/guide.js","./spotmaster/stil.css",
  ...SPOTMASTER_BILDER.map(namn => "./spotmaster/bilder/" + namn + ".webp"),
- "./","./index.html","./viljas-appar.html","./mallorca-minne.html","./audio/mallorca-story.mp3","./engelska-skyltar.html","./begrepp.html",
- "./resa/","./resa/index.html","./resa/style.css","./resa/app.js","./resa/plan.json",
+ "./viljas-appar.html","./mallorca-minne.html","./audio/mallorca-story.mp3","./engelska-skyltar.html","./begrepp.html",
+ "./resa/","./resa/index.html","./resa/style.css?v=13","./resa/app.js?v=24","./resa/plan.json",
  "./klockan/","./klockan/index.html","./klockan/style.css","./klockan/time.js","./klockan/game.js?v=familj-20261214",
- "./ponnyforsvaret/","./ponnyforsvaret/index.html","./ponnyforsvaret/game.css","./ponnyforsvaret/game.js",
- "./matteprov.html","./matteprov.css","./matteprov.js","./manifest.json",
+ "./matteprov.html","./matteprov.css","./matteprov.js",
  "./medeltiden/","./medeltiden/index.html","./medeltiden/stil.css","./medeltiden/app.js","./medeltiden/motor.js","./medeltiden/innehall.js","./medeltiden/hamn.webp",
  "./djur.html","./djur.css","./djur-data.js","./djur.js",
- "./mattespel.html","./mattespel.js?v=familj-20261214",
  "./icon-192.png","./icon-512.png"
 ];
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(async c=>{
-    // Publish the game as a single offline set. A partial fetch leaves the old worker active.
-    await c.addAll(MOMO.map(path=>new Request("./momo/"+path,{cache:"reload"})));
+    // Only switch workers once the portal and all three games are available together.
+    const required=[...PORTAL,...MOMO.map(path=>"./momo/"+path)];
+    await c.addAll(required.map(path=>new Request(path,{cache:"reload"})));
     await Promise.all(ASSETS.map(path=>c.add(new Request(path,{cache:"reload"})).catch(()=>{})));
     return self.skipWaiting();
   }));
